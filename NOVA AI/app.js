@@ -45,7 +45,7 @@ let selectedFiles = [];
 
 /* BACKEND CONNECTION */
 
-const API_URL = "https://my-nova-backend-1.onrender.com/api/chat";
+const API_URL = "https://my-nova-backend-2.onrender.com/api/chat";
 
 
 /* SAVE DATA */
