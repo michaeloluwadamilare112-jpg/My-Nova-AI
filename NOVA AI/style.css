@@ -746,3 +746,31 @@ body.sidebar-open {
   align-items: center;
   justify-content: space-between;
 }
+/* CHATGPT-STYLE TRANSPARENT MICROPHONE */
+.mic-btn {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  color: #ffffff;
+  width: 42px;
+  height: 42px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.mic-btn:hover {
+  background: rgba(255, 255, 255, 0.10) !important;
+}
+
+.mic-btn:active {
+  transform: scale(0.92);
+}
+
+.mic-btn svg {
+  width: 22px;
+  height: 22px;
+}
