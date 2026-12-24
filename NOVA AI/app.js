@@ -196,25 +196,42 @@ function removeTyping() {
 /* NOVA AI BACKEND CONNECTION */
 
 const API_URL =
-  "https://my-nova-backend-1.onrender.com/api/chat";
+  "https://my-nova-backend-2.onrender.com/api/chat";
+
 
 async function generateResponse() {
-
   const chat = getCurrentChat();
 
   const response = await fetch(API_URL, {
     method: "POST",
-
     headers: {
       "Content-Type": "application/json"
     },
-
     body: JSON.stringify({
       message: chat.messages
         .filter(m => m.role === "user")
-        .at(-1)?.content
+        .at(-1)?.content,
+
+      history: chat.messages
+        .slice(-20)
+        .map(m => ({
+          role: m.role,
+          content: m.content
+        }))
     })
   });
+
+  const data = await response.json();
+
+  if (!response.ok) {
+    throw new Error(
+      data.error || "NOVA could not generate a response."
+    );
+  }
+
+  return data.reply;
+}
+
 
   const data = await response.json();
 
