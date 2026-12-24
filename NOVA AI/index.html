@@ -1,0 +1,137 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <meta name="theme-color" content="#212121">
+
+  <title>NOVA AI — Your Intelligent Assistant</title>
+
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+  <div class="app">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+
+      <div class="sidebar-top">
+
+        <div class="brand">
+          <div class="brand-logo">N</div>
+          <span>NOVA AI</span>
+        </div>
+
+        <button id="newChatBtn" class="new-chat">
+          <span>＋</span> New chat
+        </button>
+
+        <div class="sidebar-section">
+          <p class="section-title">RECENT</p>
+
+          <div id="chatHistory" class="chat-history">
+            <p class="empty-history">Your conversations will appear here.</p>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="sidebar-bottom">
+        <button id="settingsBtn" class="sidebar-option">
+          ⚙ Settings
+        </button>
+
+        <div class="profile">
+          <div class="avatar">N</div>
+          <div>
+            <strong>NOVA User</strong>
+            <small>Free account</small>
+          </div>
+        </div>
+      </div>
+
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main">
+
+      <header class="topbar">
+
+        <button id="menuBtn" class="icon-btn">☰</button>
+
+        <div class="model-name">
+          NOVA AI <span>▼</span>
+        </div>
+
+        <button class="icon-btn" id="moreBtn">•••</button>
+
+      </header>
+
+      <!-- CHAT AREA -->
+      <section class="chat-area" id="chatArea">
+
+        <div class="welcome" id="welcome">
+
+          <div class="welcome-logo">N</div>
+
+          <h1>What can I help you with?</h1>
+
+          <p>
+            Your intelligent assistant for ideas,
+            learning, creativity and productivity.
+          </p>
+
+        </div>
+
+        <div class="messages" id="messages"></div>
+
+      </section>
+
+      <!-- MESSAGE COMPOSER -->
+      <footer class="composer-wrapper">
+
+        <div class="composer">
+
+          <input
+            type="file"
+            id="fileInput"
+            hidden
+            multiple
+            accept="image/*,.pdf,.txt,.doc,.docx"
+          >
+
+          <button class="composer-btn" id="attachBtn"
+            aria-label="Attach file">＋</button>
+
+          <textarea
+            id="messageInput"
+            placeholder="Message NOVA AI..."
+            rows="1"
+          ></textarea>
+
+          <button class="composer-btn" id="micBtn"
+            aria-label="Voice input">🎙</button>
+
+          <button class="send-btn" id="sendBtn"
+            aria-label="Send message">↑</button>
+
+        </div>
+
+        <p class="disclaimer">
+          NOVA AI can make mistakes. Verify important information.
+        </p>
+
+      </footer>
+
+    </main>
+
+  </div>
+
+  <script src="app.js"></script>
+
+</body>
+</html>
