@@ -16,46 +16,60 @@
 
   <div class="app">
 
-    <!-- SIDEBAR -->
-    <aside class="sidebar" id="sidebar">
+<!-- SIDEBAR OVERLAY -->
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
 
-      <div class="sidebar-top">
+<!-- SIDEBAR -->
+<aside class="sidebar" id="sidebar">
 
-        <div class="brand">
-          <div class="brand-logo">N</div>
-          <span>NOVA AI</span>
-        </div>
+  <div class="sidebar-top">
 
-        <button id="newChatBtn" class="new-chat">
-          <span>＋</span> New chat
-        </button>
-
-        <div class="sidebar-section">
-          <p class="section-title">RECENT</p>
-
-          <div id="chatHistory" class="chat-history">
-            <p class="empty-history">Your conversations will appear here.</p>
-          </div>
-        </div>
-
+    <div class="sidebar-header">
+      <div class="brand">
+        <div class="brand-logo">N</div>
+        <span>NOVA AI</span>
       </div>
 
-      <div class="sidebar-bottom">
-        <button id="settingsBtn" class="sidebar-option">
-          ⚙ Settings
-        </button>
+      <button id="closeSidebarBtn" class="close-sidebar">
+        ✕
+      </button>
+    </div>
 
-        <div class="profile">
-          <div class="avatar">N</div>
-          <div>
-            <strong>NOVA User</strong>
-            <small>Free account</small>
-          </div>
-        </div>
+    <button id="newChatBtn" class="new-chat">
+      <span>＋</span> New chat
+    </button>
+
+    <div class="sidebar-section">
+      <p class="section-title">RECENT</p>
+
+      <div id="chatHistory" class="chat-history">
+        <p class="empty-history">
+          Your conversations will appear here.
+        </p>
       </div>
+    </div>
 
-    </aside>
+  </div>
 
+  <div class="sidebar-bottom">
+
+    <button id="settingsBtn" class="sidebar-option">
+      ⚙ Settings
+    </button>
+
+    <div class="profile">
+      <div class="avatar">N</div>
+      <div>
+        <strong>NOVA User</strong>
+        <small>Free account</small>
+      </div>
+    </div>
+
+  </div>
+
+</aside>
+
+    
     <!-- MAIN CONTENT -->
     <main class="main">
 
