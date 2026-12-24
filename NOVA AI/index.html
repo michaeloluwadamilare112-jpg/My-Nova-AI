@@ -110,17 +110,68 @@
 
         <div class="composer">
 
-          <input
-            type="file"
-            id="fileInput"
-            hidden
-            multiple
-            accept="image/*,.pdf,.txt,.doc,.docx"
-          >
+          
+<!-- ATTACHMENT INPUTS -->
+<input
+  type="file"
+  id="fileInput"
+  hidden
+  multiple
+  accept="image/*,.pdf,.txt,.doc,.docx,.docx,.js,.html,.css,.json,.py"
+>
 
-          <button class="composer-btn" id="attachBtn"
-            aria-label="Attach file">＋</button>
+<input
+  type="file"
+  id="cameraInput"
+  hidden
+  accept="image/*"
+  capture="environment"
+>
 
+<!-- ATTACHMENT MENU -->
+<div class="attachment-container">
+
+  <button
+    class="composer-btn"
+    id="attachBtn"
+    type="button"
+    aria-label="Add attachments"
+    aria-expanded="false"
+  >＋</button>
+
+  <div class="attachment-menu" id="attachmentMenu">
+
+    <button type="button" class="attachment-option" id="uploadFilesBtn">
+      <span class="attachment-icon">📄</span>
+      <span>
+        <strong>Upload files</strong>
+        <small>PDF, DOCX, TXT and more</small>
+      </span>
+    </button>
+
+    <button type="button" class="attachment-option" id="uploadImagesBtn">
+      <span class="attachment-icon">🖼️</span>
+      <span>
+        <strong>Upload images</strong>
+        <small>JPG, PNG and WEBP</small>
+      </span>
+    </button>
+
+    <button type="button" class="attachment-option" id="takePhotoBtn">
+      <span class="attachment-icon">📷</span>
+      <span>
+        <strong>Take a photo</strong>
+        <small>Use your camera</small>
+      </span>
+    </button>
+
+  </div>
+
+</div>
+
+<!-- SELECTED FILE PREVIEWS -->
+<div id="filePreview" class="file-preview"></div>
+          
           <textarea
             id="messageInput"
             placeholder="Message NOVA AI..."
