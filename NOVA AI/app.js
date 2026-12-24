@@ -459,3 +459,35 @@ if (chats.length > 0) {
   loadChat(chats[0].id);
 
 }
+/* =====================================
+   NOVA SIDEBAR CONTROLS
+===================================== */
+
+const novaSidebar = document.getElementById("sidebar");
+const novaMenuBtn = document.getElementById("menuBtn");
+const novaCloseBtn = document.getElementById("closeSidebarBtn");
+const novaOverlay = document.getElementById("sidebarOverlay");
+
+function openNovaSidebar() {
+  novaSidebar.classList.add("open");
+  novaOverlay.classList.add("active");
+  document.body.classList.add("sidebar-open");
+}
+
+function closeNovaSidebar() {
+  novaSidebar.classList.remove("open");
+  novaOverlay.classList.remove("active");
+  document.body.classList.remove("sidebar-open");
+}
+
+if (novaMenuBtn) {
+  novaMenuBtn.addEventListener("click", openNovaSidebar);
+}
+
+if (novaCloseBtn) {
+  novaCloseBtn.addEventListener("click", closeNovaSidebar);
+}
+
+if (novaOverlay) {
+  novaOverlay.addEventListener("click", closeNovaSidebar);
+}
