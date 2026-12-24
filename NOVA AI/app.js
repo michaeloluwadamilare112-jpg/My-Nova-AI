@@ -193,12 +193,36 @@ function removeTyping() {
   if (indicator) indicator.remove();
 
 }
+/* NOVA AI BACKEND CONNECTION */
 
-/* TEMPORARY FRONTEND RESPONSE */
+const API_URL =
+  "https://my-nova-backend-1.onrender.com/api/chat";
 
 async function generateResponse() {
 
-  return "NOVA AI's interface is working! The real AI brain will be connected in the next development stage.";
+  const chat = getCurrentChat();
+
+  const response = await fetch(API_URL, {
+    method: "POST",
+
+    headers: {
+      "Content-Type": "application/json"
+    },
+
+    body: JSON.stringify({
+      message: chat.messages
+        .filter(m => m.role === "user")
+        .at(-1)?.content
+    })
+  });
+
+  const data = await response.json();
+
+  if (!response.ok) {
+    throw new Error(data.error || "Request failed");
+  }
+
+  return data.reply;
 
 }
 
