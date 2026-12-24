@@ -285,7 +285,54 @@ async function generateResponse(chat) {
 }
 
 
-/* SEND MESSAGE */
+/* =====================================
+   NOVA DOCUMENT ANALYSIS
+===================================== */
+
+const FILE_API_URL =
+  "https://my-nova-backend-2.onrender.com/api/analyze-file";
+
+async function analyzeUploadedFile(file, question) {
+  const formData = new FormData();
+
+  formData.append("file", file);
+
+  formData.append(
+    "question",
+    question ||
+    "Please analyse this document and explain its important contents."
+  );
+
+  const response = await fetch(FILE_API_URL, {
+    method: "POST",
+    body: formData
+  });
+
+  let data;
+
+  try {
+    data = await response.json();
+  } catch (error) {
+    throw new Error("The server returned an invalid response.");
+  }
+
+  if (!response.ok) {
+    throw new Error(
+      data.error || "NOVA could not analyse this document."
+    );
+  }
+
+  if (!data.reply) {
+    throw new Error("NOVA returned an empty response.");
+  }
+
+  return data.reply;
+}
+
+
+/* =====================================
+   SEND MESSAGE + DOCUMENT UPLOAD
+===================================== */
 
 async function sendMessage() {
   if (!messageInput || isSending) return;
@@ -300,34 +347,118 @@ async function sendMessage() {
 
   if (!chat) return;
 
-  let content = text;
-
+  // DOCUMENT UPLOAD
   if (selectedFiles.length > 0) {
-    const names = selectedFiles.map(file => file.name);
 
-    content +=
-      (content ? "\n\n" : "") +
-      "Attached files (not yet analysed): " +
-      names.join(", ");
+    // Backend currently processes one document per message.
+    if (selectedFiles.length > 1) {
+      alert("Please upload one document at a time.");
+      return;
+    }
+
+    const file = selectedFiles[0];
+
+    const extension = file.name
+      .split(".")
+      .pop()
+      .toLowerCase();
+
+    const supported = ["pdf", "txt", "docx"];
+
+    if (!supported.includes(extension)) {
+      alert(
+        "NOVA currently supports PDF, TXT and DOCX documents. Image and code analysis will be added next."
+      );
+      return;
+    }
+
+    if (file.size > 10 * 1024 * 1024) {
+      alert("This document exceeds the 10MB upload limit.");
+      return;
+    }
+
+    const userContent =
+      (text || "Please analyse this document.") +
+      "\n\n📎 Attached document: " + file.name;
+
+    chat.messages.push({
+      role: "user",
+      content: userContent
+    });
+
+    if (chat.messages.length === 1) {
+      chat.title = text.slice(0, 30) || "Document analysis";
+    }
+
+    displayMessage("user", userContent);
+
+    if (welcome) welcome.style.display = "none";
+
+    messageInput.value = "";
+    messageInput.style.height = "auto";
+
+    clearSelectedFiles();
+
+    saveChats();
+    renderHistory();
+
+    isSending = true;
+    showTyping();
+
+    if (sendBtn) sendBtn.disabled = true;
+
+    try {
+      const reply = await analyzeUploadedFile(file, text);
+
+      removeTyping();
+
+      chat.messages.push({
+        role: "assistant",
+        content: reply
+      });
+
+      displayMessage("assistant", reply);
+
+      saveChats();
+
+    } catch (error) {
+      removeTyping();
+
+      console.error("NOVA FILE ERROR:", error);
+
+      displayMessage(
+        "assistant",
+        "I couldn't process that document: " + error.message
+      );
+
+    } finally {
+      isSending = false;
+
+      if (sendBtn) sendBtn.disabled = false;
+
+      messageInput.focus();
+    }
+
+    return;
   }
 
+  // NORMAL CHAT MESSAGE
   chat.messages.push({
     role: "user",
-    content
+    content: text
   });
 
   if (chat.messages.length === 1) {
-    chat.title = text.slice(0, 30) || "File conversation";
+    chat.title = text.slice(0, 30) || "New conversation";
   }
 
-  displayMessage("user", content);
+  displayMessage("user", text);
 
   if (welcome) welcome.style.display = "none";
 
   messageInput.value = "";
   messageInput.style.height = "auto";
 
-  clearSelectedFiles();
   saveChats();
   renderHistory();
 
@@ -347,6 +478,7 @@ async function sendMessage() {
     });
 
     displayMessage("assistant", reply);
+
     saveChats();
 
   } catch (error) {
