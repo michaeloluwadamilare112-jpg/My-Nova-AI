@@ -178,9 +178,22 @@
             rows="1"
           ></textarea>
 
-          <button class="composer-btn" id="micBtn"
-            aria-label="Voice input">🎙</button>
+          <button class="mic-btn" id="micBtn"
+  type="button" aria-label="Start voice mode">
 
+  <svg viewBox="0 0 24 24" width="22" height="22"
+    fill="none" stroke="currentColor"
+    stroke-width="1.8" stroke-linecap="round"
+    stroke-linejoin="round">
+
+    <rect x="9" y="2" width="6" height="12" rx="3"/>
+    <path d="M5 10a7 7 0 0 0 14 0"/>
+    <path d="M12 17v5"/>
+    <path d="M8 22h8"/>
+
+  </svg>
+
+          </button>
           <button class="send-btn" id="sendBtn"
             aria-label="Send message">↑</button>
 
@@ -191,6 +204,45 @@
         </p>
 
       </footer>
+      <!-- NOVA ADVANCED VOICE MODE -->
+<div class="voice-modal" id="voiceModal">
+
+  <div class="voice-header">
+    <span>NOVA VOICE</span>
+    <button id="closeVoiceBtn" type="button">✕</button>
+  </div>
+
+  <div class="voice-center">
+
+    <div class="voice-orb" id="voiceOrb">
+      <div class="orb-core"></div>
+      <div class="orb-ring ring-one"></div>
+      <div class="orb-ring ring-two"></div>
+      <div class="orb-ring ring-three"></div>
+    </div>
+
+    <h2 id="voiceTitle">NOVA</h2>
+    <p id="voiceSubtitle">Ready to talk?</p>
+
+  </div>
+
+  <div class="voice-controls">
+
+    <button id="voiceMuteBtn" type="button">
+      🎙
+    </button>
+
+    <button id="voiceEndBtn" type="button">
+      ✕
+    </button>
+
+  </div>
+
+  <p class="voice-footer">
+    NOVA AI can make mistakes. Verify important information.
+  </p>
+
+</div>
 
     </main>
 
