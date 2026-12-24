@@ -1,6 +1,6 @@
-
 /* =================================
    NOVA AI — APPLICATION ENGINE
+   Attachments + Voice Input
 ================================= */
 
 /* ELEMENTS */
@@ -14,13 +14,22 @@ const welcome = document.getElementById("welcome");
 const newChatBtn = document.getElementById("newChatBtn");
 const menuBtn = document.getElementById("menuBtn");
 const sidebar = document.getElementById("sidebar");
-
 const closeSidebarBtn = document.getElementById("closeSidebarBtn");
 const sidebarOverlay = document.getElementById("sidebarOverlay");
 
 const attachBtn = document.getElementById("attachBtn");
 const fileInput = document.getElementById("fileInput");
+const cameraInput = document.getElementById("cameraInput");
+const attachmentMenu = document.getElementById("attachmentMenu");
+const uploadFilesBtn = document.getElementById("uploadFilesBtn");
+const uploadImagesBtn = document.getElementById("uploadImagesBtn");
+const takePhotoBtn = document.getElementById("takePhotoBtn");
+const filePreview = document.getElementById("filePreview");
+
 const micBtn = document.getElementById("micBtn");
+const voiceStatus = document.getElementById("voiceStatus");
+const voiceStatusText = document.getElementById("voiceStatusText");
+
 const chatHistory = document.getElementById("chatHistory");
 const settingsBtn = document.getElementById("settingsBtn");
 
@@ -32,15 +41,16 @@ let chats = [];
 try {
   chats = JSON.parse(localStorage.getItem("nova_chats") || "[]");
 
-  if (!Array.isArray(chats)) {
-    chats = [];
-  }
+  if (!Array.isArray(chats)) chats = [];
 } catch (error) {
   chats = [];
 }
 
 let currentChatId = null;
 let selectedFiles = [];
+let isSending = false;
+let recognition = null;
+let isListening = false;
 
 
 /* BACKEND CONNECTION */
@@ -55,7 +65,7 @@ function saveChats() {
 }
 
 
-/* SIDEBAR CONTROLS */
+/* SIDEBAR */
 
 function openNovaSidebar() {
   if (!sidebar || !sidebarOverlay) return;
@@ -73,17 +83,9 @@ function closeNovaSidebar() {
   document.body.classList.remove("sidebar-open");
 }
 
-if (menuBtn) {
-  menuBtn.addEventListener("click", openNovaSidebar);
-}
-
-if (closeSidebarBtn) {
-  closeSidebarBtn.addEventListener("click", closeNovaSidebar);
-}
-
-if (sidebarOverlay) {
-  sidebarOverlay.addEventListener("click", closeNovaSidebar);
-}
+menuBtn?.addEventListener("click", openNovaSidebar);
+closeSidebarBtn?.addEventListener("click", closeNovaSidebar);
+sidebarOverlay?.addEventListener("click", closeNovaSidebar);
 
 
 /* CREATE NEW CHAT */
@@ -91,38 +93,35 @@ if (sidebarOverlay) {
 function createNewChat() {
   currentChatId = Date.now().toString();
 
-  const chat = {
+  chats.unshift({
     id: currentChatId,
     title: "New conversation",
     messages: []
-  };
-
-  chats.unshift(chat);
+  });
 
   saveChats();
 
   if (messages) messages.innerHTML = "";
   if (welcome) welcome.style.display = "block";
 
+  clearSelectedFiles();
   renderHistory();
   closeNovaSidebar();
 
-  if (messageInput) messageInput.focus();
+  messageInput?.focus();
 }
 
-if (newChatBtn) {
-  newChatBtn.addEventListener("click", createNewChat);
-}
+newChatBtn?.addEventListener("click", createNewChat);
 
 
-/* GET CURRENT CHAT */
+/* CURRENT CHAT */
 
 function getCurrentChat() {
   return chats.find(chat => chat.id === currentChatId);
 }
 
 
-/* RENDER CHAT HISTORY */
+/* CHAT HISTORY */
 
 function renderHistory() {
   if (!chatHistory) return;
@@ -147,16 +146,14 @@ function renderHistory() {
 
     item.textContent = "▢ " + chat.title;
 
-    item.addEventListener("click", () => {
-      loadChat(chat.id);
-    });
+    item.addEventListener("click", () => loadChat(chat.id));
 
     chatHistory.appendChild(item);
   });
 }
 
 
-/* LOAD PREVIOUS CHAT */
+/* LOAD CHAT */
 
 function loadChat(id) {
   const chat = chats.find(item => item.id === id);
@@ -176,6 +173,7 @@ function loadChat(id) {
     displayMessage(message.role, message.content);
   });
 
+  clearSelectedFiles();
   renderHistory();
   closeNovaSidebar();
 }
@@ -197,9 +195,7 @@ function displayMessage(role, content) {
   body.className = "message-content";
   body.textContent = content;
 
-  wrapper.appendChild(label);
-  wrapper.appendChild(body);
-
+  wrapper.append(label, body);
   messages.appendChild(wrapper);
 
   if (chatArea) {
@@ -210,13 +206,12 @@ function displayMessage(role, content) {
 }
 
 
-/* SHOW TYPING INDICATOR */
+/* TYPING INDICATOR */
 
 function showTyping() {
   if (!messages) return;
 
   const wrapper = document.createElement("div");
-
   wrapper.className = "message assistant";
   wrapper.id = "typingIndicator";
 
@@ -236,27 +231,14 @@ function showTyping() {
   }
 }
 
-
-/* REMOVE TYPING INDICATOR */
-
 function removeTyping() {
-  const indicator = document.getElementById("typingIndicator");
-
-  if (indicator) {
-    indicator.remove();
-  }
+  document.getElementById("typingIndicator")?.remove();
 }
 
 
-/* GENERATE RESPONSE */
+/* BACKEND RESPONSE */
 
-async function generateResponse() {
-  const chat = getCurrentChat();
-
-  if (!chat) {
-    throw new Error("No active conversation.");
-  }
-
+async function generateResponse(chat) {
   const latestUserMessage = [...chat.messages]
     .reverse()
     .find(message => message.role === "user");
@@ -267,14 +249,11 @@ async function generateResponse() {
 
   const response = await fetch(API_URL, {
     method: "POST",
-
     headers: {
       "Content-Type": "application/json"
     },
-
     body: JSON.stringify({
       message: latestUserMessage.content,
-
       history: chat.messages
         .slice(-20)
         .map(message => ({
@@ -309,15 +288,13 @@ async function generateResponse() {
 /* SEND MESSAGE */
 
 async function sendMessage() {
-  if (!messageInput) return;
+  if (!messageInput || isSending) return;
 
   const text = messageInput.value.trim();
 
   if (!text && selectedFiles.length === 0) return;
 
-  if (!currentChatId) {
-    createNewChat();
-  }
+  if (!currentChatId) createNewChat();
 
   const chat = getCurrentChat();
 
@@ -326,14 +303,17 @@ async function sendMessage() {
   let content = text;
 
   if (selectedFiles.length > 0) {
-    const fileNames = selectedFiles.map(file => file.name);
+    const names = selectedFiles.map(file => file.name);
 
-    content += "\n\nAttached files: " + fileNames.join(", ");
+    content +=
+      (content ? "\n\n" : "") +
+      "Attached files (not yet analysed): " +
+      names.join(", ");
   }
 
   chat.messages.push({
     role: "user",
-    content: content
+    content
   });
 
   if (chat.messages.length === 1) {
@@ -347,23 +327,17 @@ async function sendMessage() {
   messageInput.value = "";
   messageInput.style.height = "auto";
 
-  selectedFiles = [];
-
-  if (fileInput) {
-    fileInput.value = "";
-  }
-
-  messageInput.placeholder = "Message NOVA AI...";
-
+  clearSelectedFiles();
   saveChats();
   renderHistory();
 
+  isSending = true;
   showTyping();
 
   if (sendBtn) sendBtn.disabled = true;
 
   try {
-    const reply = await generateResponse();
+    const reply = await generateResponse(chat);
 
     removeTyping();
 
@@ -373,7 +347,6 @@ async function sendMessage() {
     });
 
     displayMessage("assistant", reply);
-
     saveChats();
 
   } catch (error) {
@@ -387,61 +360,192 @@ async function sendMessage() {
     );
 
   } finally {
+    isSending = false;
+
     if (sendBtn) sendBtn.disabled = false;
 
     messageInput.focus();
   }
 }
 
-
-/* SEND BUTTON */
-
-if (sendBtn) {
-  sendBtn.addEventListener("click", sendMessage);
-}
+sendBtn?.addEventListener("click", sendMessage);
 
 
 /* ENTER TO SEND */
 
-if (messageInput) {
-  messageInput.addEventListener("keydown", event => {
-    if (event.key === "Enter" && !event.shiftKey) {
-      event.preventDefault();
-      sendMessage();
-    }
-  });
+messageInput?.addEventListener("keydown", event => {
+  if (event.key === "Enter" && !event.shiftKey) {
+    event.preventDefault();
+    sendMessage();
+  }
+});
+
+
+/* AUTO RESIZE */
+
+messageInput?.addEventListener("input", () => {
+  messageInput.style.height = "auto";
+
+  messageInput.style.height =
+    Math.min(messageInput.scrollHeight, 160) + "px";
+});
+
+
+/* ATTACHMENT MENU */
+
+function toggleAttachmentMenu(forceClose = false) {
+  if (!attachmentMenu) return;
+
+  const shouldOpen =
+    !forceClose && !attachmentMenu.classList.contains("active");
+
+  attachmentMenu.classList.toggle("active", shouldOpen);
+
+  attachBtn?.setAttribute(
+    "aria-expanded",
+    String(shouldOpen)
+  );
 }
 
+attachBtn?.addEventListener("click", () => {
+  toggleAttachmentMenu();
+});
 
-/* AUTO RESIZE TEXTAREA */
+uploadFilesBtn?.addEventListener("click", () => {
+  toggleAttachmentMenu(true);
+  if (fileInput) fileInput.click();
+});
 
-if (messageInput) {
-  messageInput.addEventListener("input", () => {
-    messageInput.style.height = "auto";
-
-    messageInput.style.height =
-      Math.min(messageInput.scrollHeight, 160) + "px";
-  });
-}
-
-
-/* FILE UPLOAD */
-
-if (attachBtn && fileInput) {
-  attachBtn.addEventListener("click", () => {
+uploadImagesBtn?.addEventListener("click", () => {
+  toggleAttachmentMenu(true);
+  if (fileInput) {
+    fileInput.accept = "image/*";
     fileInput.click();
-  });
+  }
+});
 
-  fileInput.addEventListener("change", () => {
-    selectedFiles = Array.from(fileInput.files);
+takePhotoBtn?.addEventListener("click", () => {
+  toggleAttachmentMenu(true);
+  if (cameraInput) cameraInput.click();
+  else if (fileInput) fileInput.click();
+});
 
-    if (selectedFiles.length > 0) {
-      messageInput.placeholder =
-        selectedFiles.length + " file(s) attached. Write a message...";
-    } else {
-      messageInput.placeholder = "Message NOVA AI...";
+document.addEventListener("click", event => {
+  if (
+    attachmentMenu &&
+    !attachmentMenu.contains(event.target) &&
+    event.target !== attachBtn
+  ) {
+    toggleAttachmentMenu(true);
+  }
+});
+
+
+/* FILE SELECTION */
+
+function addFiles(files) {
+  const incoming = Array.from(files || []);
+
+  incoming.forEach(file => {
+    const alreadyAdded = selectedFiles.some(existing =>
+      existing.name === file.name &&
+      existing.size === file.size &&
+      existing.lastModified === file.lastModified
+    );
+
+    if (!alreadyAdded) {
+      selectedFiles.push(file);
     }
   });
+
+  renderFilePreview();
+
+  if (messageInput && selectedFiles.length > 0) {
+    messageInput.placeholder =
+      selectedFiles.length + " file(s) attached. Write a message...";
+  }
+}
+
+fileInput?.addEventListener("change", () => {
+  addFiles(fileInput.files);
+  fileInput.value = "";
+  fileInput.accept = "image/*,.pdf,.txt,.doc,.docx,.js,.html,.css,.json,.py";
+});
+
+cameraInput?.addEventListener("change", () => {
+  addFiles(cameraInput.files);
+  cameraInput.value = "";
+});
+
+
+/* FILE PREVIEW */
+
+function renderFilePreview() {
+  if (!filePreview) return;
+
+  filePreview.innerHTML = "";
+
+  selectedFiles.forEach((file, index) => {
+    const card = document.createElement("div");
+    card.className = "file-card";
+
+    const icon = document.createElement("span");
+    icon.className = "file-icon";
+    icon.textContent = file.type.startsWith("image/")
+      ? "🖼️"
+      : "📄";
+
+    const info = document.createElement("div");
+    info.className = "file-info";
+
+    const name = document.createElement("strong");
+    name.textContent = file.name;
+
+    const size = document.createElement("small");
+    size.textContent = formatFileSize(file.size);
+
+    info.append(name, size);
+
+    const remove = document.createElement("button");
+    remove.type = "button";
+    remove.className = "remove-file";
+    remove.textContent = "×";
+    remove.setAttribute("aria-label", "Remove " + file.name);
+
+    remove.addEventListener("click", () => {
+      selectedFiles.splice(index, 1);
+      renderFilePreview();
+
+      if (selectedFiles.length === 0 && messageInput) {
+        messageInput.placeholder = "Message NOVA AI...";
+      }
+    });
+
+    card.append(icon, info, remove);
+    filePreview.appendChild(card);
+  });
+}
+
+function formatFileSize(bytes) {
+  if (bytes < 1024) return bytes + " B";
+  if (bytes < 1024 * 1024) {
+    return (bytes / 1024).toFixed(1) + " KB";
+  }
+
+  return (bytes / (1024 * 1024)).toFixed(1) + " MB";
+}
+
+function clearSelectedFiles() {
+  selectedFiles = [];
+
+  if (fileInput) fileInput.value = "";
+  if (cameraInput) cameraInput.value = "";
+
+  if (filePreview) filePreview.innerHTML = "";
+
+  if (messageInput) {
+    messageInput.placeholder = "Message NOVA AI...";
+  }
 }
 
 
@@ -451,61 +555,120 @@ const SpeechRecognition =
   window.SpeechRecognition ||
   window.webkitSpeechRecognition;
 
-if (micBtn) {
-  if (SpeechRecognition) {
-    const recognition = new SpeechRecognition();
-
-    recognition.lang = "en-US";
-    recognition.continuous = false;
-    recognition.interimResults = false;
-
-    micBtn.addEventListener("click", () => {
-      try {
-        recognition.start();
-        micBtn.textContent = "●";
-      } catch (error) {
-        console.log("Voice recognition already active.");
-      }
-    });
-
-    recognition.onresult = event => {
-      const transcript = event.results[0][0].transcript;
-
-      messageInput.value += transcript;
-
-      messageInput.dispatchEvent(
-        new Event("input")
-      );
-
-      micBtn.textContent = "🎙";
-    };
-
-    recognition.onend = () => {
-      micBtn.textContent = "🎙";
-    };
-
-    recognition.onerror = () => {
-      micBtn.textContent = "🎙";
-    };
-
-  } else {
-    micBtn.addEventListener("click", () => {
-      alert("Voice input is not supported by this browser.");
-    });
+function updateVoiceStatus(active, message = "") {
+  if (voiceStatus) {
+    voiceStatus.classList.toggle("active", active);
   }
+
+  if (voiceStatusText && message) {
+    voiceStatusText.textContent = message;
+  }
+
+  if (micBtn) {
+    micBtn.classList.toggle("recording", active);
+    micBtn.setAttribute(
+      "aria-label",
+      active ? "Stop voice input" : "Start voice input"
+    );
+  }
+}
+
+function stopVoiceInput() {
+  if (recognition && isListening) {
+    recognition.stop();
+  }
+
+  isListening = false;
+  updateVoiceStatus(false);
+}
+
+if (SpeechRecognition && micBtn) {
+  recognition = new SpeechRecognition();
+
+  recognition.lang = "en-US";
+  recognition.continuous = true;
+  recognition.interimResults = true;
+
+  let finalTranscript = "";
+
+  micBtn.addEventListener("click", () => {
+    if (isListening) {
+      stopVoiceInput();
+      return;
+    }
+
+    finalTranscript = "";
+    isListening = true;
+
+    updateVoiceStatus(true, "Listening... Speak now");
+
+    try {
+      recognition.start();
+    } catch (error) {
+      isListening = false;
+      updateVoiceStatus(false);
+      console.error("Voice error:", error);
+    }
+  });
+
+  recognition.onresult = event => {
+    let interimTranscript = "";
+
+    for (let i = event.resultIndex; i < event.results.length; i++) {
+      const transcript = event.results[i][0].transcript;
+
+      if (event.results[i].isFinal) {
+        finalTranscript += transcript + " ";
+      } else {
+        interimTranscript += transcript;
+      }
+    }
+
+    if (messageInput) {
+      messageInput.value =
+        finalTranscript + interimTranscript;
+
+      messageInput.dispatchEvent(new Event("input"));
+    }
+
+    updateVoiceStatus(
+      true,
+      interimTranscript ? "Recognising speech..." : "Listening..."
+    );
+  };
+
+  recognition.onerror = event => {
+    isListening = false;
+    updateVoiceStatus(false);
+
+    if (event.error !== "no-speech" && event.error !== "aborted") {
+      console.error("Speech recognition error:", event.error);
+      alert("Voice input error: " + event.error);
+    }
+  };
+
+  recognition.onend = () => {
+    isListening = false;
+    updateVoiceStatus(false);
+  };
+
+} else if (micBtn) {
+  micBtn.addEventListener("click", () => {
+    alert(
+      "Voice recognition is not supported in this browser. Try Chrome on Android."
+    );
+  });
 }
 
 
 /* SETTINGS */
 
-if (settingsBtn) {
-  settingsBtn.addEventListener("click", () => {
-    alert("NOVA AI settings will be available soon.");
-  });
-}
+settingsBtn?.addEventListener("click", () => {
+  alert("NOVA AI settings will be available soon.");
+});
 
 
-/* INITIALIZE APPLICATION */
+/* INITIALIZE */
 
 renderHistory();
 
