@@ -292,33 +292,33 @@ async function generateResponse(chat) {
 const FILE_API_URL =
   "https://my-nova-backend-2.onrender.com/api/analyze-file";
 
-async function analyzeUploadedFile(file, question) {
+/* =====================================
+   NOVA IMAGE ANALYSIS
+===================================== */
+
+async function analyzeUploadedImage(file, question) {
   const formData = new FormData();
 
   formData.append("file", file);
 
   formData.append(
     "question",
-    question ||
-    "Please analyse this document and explain its important contents."
+    question || "Describe this image in detail."
   );
 
-  const response = await fetch(FILE_API_URL, {
-    method: "POST",
-    body: formData
-  });
+  const response = await fetch(
+    "https://my-nova-backend-2.onrender.com/api/analyze-image",
+    {
+      method: "POST",
+      body: formData
+    }
+  );
 
-  let data;
-
-  try {
-    data = await response.json();
-  } catch (error) {
-    throw new Error("The server returned an invalid response.");
-  }
+  const data = await response.json();
 
   if (!response.ok) {
     throw new Error(
-      data.error || "NOVA could not analyse this document."
+      data.error || "NOVA could not analyse this image."
     );
   }
 
