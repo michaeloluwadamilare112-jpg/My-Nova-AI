@@ -362,13 +362,9 @@ async function sendMessage() {
       .split(".")
       .pop()
       .toLowerCase();
-
-    const supported = ["pdf", "txt", "docx"];
-
+const supported = ["pdf", "txt", "docx", "jpg", "jpeg", "png", "webp"];
     if (!supported.includes(extension)) {
-      alert(
-        "NOVA currently supports PDF, TXT and DOCX documents. Image and code analysis will be added next."
-      );
+      alert("NOVA supports PDF, TXT, DOCX, JPG, JPEG, PNG and WEBP files.");
       return;
     }
 
@@ -408,7 +404,11 @@ async function sendMessage() {
     if (sendBtn) sendBtn.disabled = true;
 
     try {
-      const reply = await analyzeUploadedFile(file, text);
+      const imageExtensions = ["jpg", "jpeg", "png", "webp"];
+
+const reply = imageExtensions.includes(extension)
+  ? await analyzeUploadedImage(file, text)
+  : await analyzeUploadedFile(file, text);
 
       removeTyping();
 
