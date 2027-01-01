@@ -612,7 +612,9 @@ cameraInput?.addEventListener("change", () => {
 });
 
 
-/* FILE PREVIEW */
+/* =====================================
+   NOVA — PREMIUM ATTACHMENT PREVIEWS
+===================================== */
 
 function renderFilePreview() {
   if (!filePreview) return;
@@ -623,12 +625,31 @@ function renderFilePreview() {
     const card = document.createElement("div");
     card.className = "file-card";
 
-    const icon = document.createElement("span");
-    icon.className = "file-icon";
-    icon.textContent = file.type.startsWith("image/")
-      ? "🖼️"
-      : "📄";
+    // IMAGE PREVIEW
+    if (file.type.startsWith("image/")) {
+      const image = document.createElement("img");
 
+      image.className = "file-thumbnail";
+      image.src = URL.createObjectURL(file);
+      image.alt = file.name;
+
+      image.onload = () => URL.revokeObjectURL(image.src);
+
+      card.appendChild(image);
+
+    } else {
+      // DOCUMENT ICON
+      const icon = document.createElement("span");
+
+      icon.className = "file-icon";
+      icon.textContent = file.name.toLowerCase().endsWith(".pdf")
+        ? "📕"
+        : "📄";
+
+      card.appendChild(icon);
+    }
+
+    // FILE INFORMATION
     const info = document.createElement("div");
     info.className = "file-info";
 
@@ -640,7 +661,9 @@ function renderFilePreview() {
 
     info.append(name, size);
 
+    // REMOVE BUTTON
     const remove = document.createElement("button");
+
     remove.type = "button";
     remove.className = "remove-file";
     remove.textContent = "×";
@@ -655,11 +678,10 @@ function renderFilePreview() {
       }
     });
 
-    card.append(icon, info, remove);
+    card.append(info, remove);
     filePreview.appendChild(card);
   });
 }
-
 function formatFileSize(bytes) {
   if (bytes < 1024) return bytes + " B";
   if (bytes < 1024 * 1024) {
