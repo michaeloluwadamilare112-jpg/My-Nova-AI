@@ -387,7 +387,11 @@ const supported = ["pdf", "txt", "docx", "jpg", "jpeg", "png", "webp"];
       chat.title = text.slice(0, 30) || "Document analysis";
     }
 
-    displayMessage("user", userContent);
+    const userBubble = displayMessage("user", userContent);
+
+if (userBubble) {
+  renderAttachmentInMessage(userBubble, file);
+}
 
     if (welcome) welcome.style.display = "none";
 
