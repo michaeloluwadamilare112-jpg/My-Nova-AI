@@ -1010,3 +1010,33 @@ if (chats.length > 0) {
 } else if (welcome) {
   welcome.style.display = "block";
 }
+
+/* NOVA — SMART SEND / VOICE SWITCH */
+
+const novaComposer = document.querySelector(".composer");
+const novaMessageInput = document.getElementById("messageInput");
+const novaSendButton = document.getElementById("sendBtn");
+
+function updateNovaComposer() {
+  if (!novaComposer || !novaMessageInput) return;
+
+  const hasMessage = novaMessageInput.value.trim().length > 0;
+
+  novaComposer.classList.toggle("has-message", hasMessage);
+}
+
+novaMessageInput?.addEventListener("input", updateNovaComposer);
+
+// Update after sending a message
+novaSendButton?.addEventListener("click", () => {
+  setTimeout(updateNovaComposer, 100);
+});
+
+// Also update after pressing Enter to send
+novaMessageInput?.addEventListener("keydown", event => {
+  if (event.key === "Enter" && !event.shiftKey) {
+    setTimeout(updateNovaComposer, 150);
+  }
+});
+
+updateNovaComposer();
