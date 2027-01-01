@@ -466,20 +466,21 @@ const reply = imageExtensions.includes(extension)
   showTyping();
 
   if (sendBtn) sendBtn.disabled = true;
+try {
+  const reply = await generateResponse(chat);
 
-  try {
-    const reply = await generateResponse(chat);
+  removeTyping();
 
-    removeTyping();
+  chat.messages.push({
+    role: "assistant",
+    content: reply
+  });
 
-    chat.messages.push({
-      role: "assistant",
-      content: reply
-    });
+  displayMessage("assistant", reply);
 
-    displayMessage("assistant", reply);
+  speakNova(reply);
 
-    saveChats();
+  saveChats();
 
   } catch (error) {
     removeTyping();
