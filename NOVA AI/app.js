@@ -418,7 +418,7 @@ const reply = imageExtensions.includes(extension)
       });
 
       displayMessage("assistant", reply);
-
+      speakNova(reply);
       saveChats();
 
     } catch (error) {
