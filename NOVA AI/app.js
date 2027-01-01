@@ -735,116 +735,263 @@ function stopNovaSpeech() {
 }
 
 
-/* VOICE INPUT */
 
-const SpeechRecognition =
-  window.SpeechRecognition ||
-  window.webkitSpeechRecognition;
+/* =====================================
+   NOVA AI — REAL-TIME VOICE MODE
+===================================== */
 
-function updateVoiceStatus(active, message = "") {
-  if (voiceStatus) {
-    voiceStatus.classList.toggle("active", active);
-  }
+const voiceModal = document.getElementById("voiceModal");
+const voiceOrb = document.getElementById("voiceOrb");
+const voiceTitle = document.getElementById("voiceTitle");
+const voiceSubtitle = document.getElementById("voiceSubtitle");
+const voiceConnectionStatus =
+  document.getElementById("voiceConnectionStatus");
 
-  if (voiceStatusText && message) {
-    voiceStatusText.textContent = message;
-  }
+const voiceMuteBtn = document.getElementById("voiceMuteBtn");
+const voiceEndBtn = document.getElementById("voiceEndBtn");
+const closeVoiceBtn = document.getElementById("closeVoiceBtn");
 
-  if (micBtn) {
-    micBtn.classList.toggle("recording", active);
-    micBtn.setAttribute(
-      "aria-label",
-      active ? "Stop voice input" : "Start voice input"
-    );
+const VOICE_SESSION_URL =
+  "https://my-nova-backend-2.onrender.com/api/voice/session";
+
+let voiceConnection = null;
+let voiceStream = null;
+let voiceDataChannel = null;
+let voiceAudio = null;
+let voiceMuted = false;
+
+function updateVoiceInterface(title, subtitle, status) {
+  if (voiceTitle) voiceTitle.textContent = title;
+  if (voiceSubtitle) voiceSubtitle.textContent = subtitle;
+
+  if (voiceConnectionStatus) {
+    voiceConnectionStatus.textContent = status;
   }
 }
 
-function stopVoiceInput() {
-  if (recognition && isListening) {
-    recognition.stop();
+async function startNovaVoice() {
+  if (!voiceModal || !navigator.mediaDevices?.getUserMedia) {
+    alert("NOVA voice requires microphone access in a supported browser.");
+    return;
   }
 
-  isListening = false;
-  updateVoiceStatus(false);
-}
+  voiceModal.classList.add("active");
 
-if (SpeechRecognition && micBtn) {
-  recognition = new SpeechRecognition();
+  updateVoiceInterface(
+    "NOVA",
+    "Connecting...",
+    "Starting voice session"
+  );
 
-  recognition.lang = "en-US";
-  recognition.continuous = true;
-  recognition.interimResults = true;
+  try {
+    // Request microphone access
+    voiceStream = await navigator.mediaDevices.getUserMedia({
+      audio: true
+    });
 
-  let finalTranscript = "";
+    // Request temporary voice credentials from our backend
+    const sessionResponse = await fetch(VOICE_SESSION_URL, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({})
+    });
 
-  micBtn.addEventListener("click", () => {
-    if (isListening) {
-      stopVoiceInput();
-      return;
+    const sessionData = await sessionResponse.json();
+
+    if (!sessionResponse.ok || !sessionData.client_secret) {
+      throw new Error(
+        sessionData.error || "Could not create voice session."
+      );
     }
 
-    finalTranscript = "";
-    isListening = true;
+    // Create WebRTC connection
+    voiceConnection = new RTCPeerConnection();
 
-    updateVoiceStatus(true, "Listening... Speak now");
+    // Receive NOVA's audio
+    voiceAudio = document.createElement("audio");
+    voiceAudio.autoplay = true;
+    voiceAudio.playsInline = true;
 
-    try {
-      recognition.start();
-    } catch (error) {
-      isListening = false;
-      updateVoiceStatus(false);
-      console.error("Voice error:", error);
-    }
-  });
+    voiceConnection.ontrack = async event => {
+      voiceAudio.srcObject = event.streams[0];
 
-  recognition.onresult = event => {
-    let interimTranscript = "";
-
-    for (let i = event.resultIndex; i < event.results.length; i++) {
-      const transcript = event.results[i][0].transcript;
-
-      if (event.results[i].isFinal) {
-        finalTranscript += transcript + " ";
-      } else {
-        interimTranscript += transcript;
+      try {
+        await voiceAudio.play();
+      } catch (error) {
+        console.warn("Audio playback needs user interaction:", error);
       }
-    }
+    };
 
-    if (messageInput) {
-      messageInput.value =
-        finalTranscript + interimTranscript;
+    // Send microphone audio
+    voiceStream.getTracks().forEach(track => {
+      voiceConnection.addTrack(track, voiceStream);
+    });
 
-      messageInput.dispatchEvent(new Event("input"));
-    }
+    // Receive real-time conversation events
+    voiceDataChannel = voiceConnection.createDataChannel("oai-events");
 
-    updateVoiceStatus(
-      true,
-      interimTranscript ? "Recognising speech..." : "Listening..."
+    voiceDataChannel.onopen = () => {
+      updateVoiceInterface(
+        "NOVA",
+        "Ready to talk?",
+        "Connected"
+      );
+    };
+
+    voiceDataChannel.onmessage = event => {
+      try {
+        const data = JSON.parse(event.data);
+
+        if (data.type === "input_audio_buffer.speech_started") {
+          updateVoiceInterface(
+            "NOVA",
+            "Listening to you...",
+            "Listening"
+          );
+        }
+
+        if (data.type === "response.created") {
+          updateVoiceInterface(
+            "NOVA",
+            "Preparing your response...",
+            "NOVA is responding"
+          );
+        }
+
+        if (data.type === "response.done") {
+          updateVoiceInterface(
+            "NOVA",
+            "Your turn. I'm listening.",
+            "Connected"
+          );
+        }
+
+        if (data.type === "error") {
+          console.error("NOVA voice event error:", data);
+        }
+
+      } catch (error) {
+        console.error("Voice event error:", error);
+      }
+    };
+
+    // Create WebRTC offer
+    const offer = await voiceConnection.createOffer();
+
+    await voiceConnection.setLocalDescription(offer);
+
+    // Send offer to OpenAI using temporary credentials
+    const sdpResponse = await fetch(
+      "https://api.openai.com/v1/realtime/calls",
+      {
+        method: "POST",
+        headers: {
+          "Authorization": `Bearer ${sessionData.client_secret}`,
+          "Content-Type": "application/sdp"
+        },
+        body: offer.sdp
+      }
     );
-  };
 
-  recognition.onerror = event => {
-    isListening = false;
-    updateVoiceStatus(false);
-
-    if (event.error !== "no-speech" && event.error !== "aborted") {
-      console.error("Speech recognition error:", event.error);
-      alert("Voice input error: " + event.error);
+    if (!sdpResponse.ok) {
+      throw new Error("Could not establish the voice connection.");
     }
-  };
 
-  recognition.onend = () => {
-    isListening = false;
-    updateVoiceStatus(false);
-  };
+    const answer = {
+      type: "answer",
+      sdp: await sdpResponse.text()
+    };
 
-} else if (micBtn) {
-  micBtn.addEventListener("click", () => {
-    alert(
-      "Voice recognition is not supported in this browser. Try Chrome on Android."
+    await voiceConnection.setRemoteDescription(answer);
+
+    updateVoiceInterface(
+      "NOVA",
+      "Ready to talk?",
+      "Connected"
     );
-  });
+
+  } catch (error) {
+    console.error("NOVA voice startup error:", error);
+
+    updateVoiceInterface(
+      "NOVA",
+      "Unable to start voice mode.",
+      error.message
+    );
+
+    stopNovaVoice();
+  }
 }
+
+function stopNovaVoice() {
+  if (voiceDataChannel) {
+    voiceDataChannel.close();
+    voiceDataChannel = null;
+  }
+
+  if (voiceConnection) {
+    voiceConnection.close();
+    voiceConnection = null;
+  }
+
+  if (voiceStream) {
+    voiceStream.getTracks().forEach(track => track.stop());
+    voiceStream = null;
+  }
+
+  if (voiceAudio) {
+    voiceAudio.pause();
+    voiceAudio.srcObject = null;
+    voiceAudio = null;
+  }
+
+  voiceMuted = false;
+
+  if (voiceMuteBtn) {
+    voiceMuteBtn.textContent = "🎙";
+  }
+
+  if (voiceModal) {
+    voiceModal.classList.remove("active");
+  }
+
+  updateVoiceInterface(
+    "NOVA",
+    "Ready to talk?",
+    "Not connected"
+  );
+}
+
+// Open voice mode
+micBtn?.addEventListener("click", startNovaVoice);
+
+// Mute and unmute microphone
+voiceMuteBtn?.addEventListener("click", () => {
+  if (!voiceStream) return;
+
+  voiceMuted = !voiceMuted;
+
+  voiceStream.getAudioTracks().forEach(track => {
+    track.enabled = !voiceMuted;
+  });
+
+  voiceMuteBtn.textContent = voiceMuted ? "🔇" : "🎙";
+
+  updateVoiceInterface(
+    "NOVA",
+    voiceMuted ? "Microphone muted" : "I'm listening.",
+    voiceMuted ? "Muted" : "Connected"
+  );
+});
+
+// End voice conversation
+voiceEndBtn?.addEventListener("click", stopNovaVoice);
+closeVoiceBtn?.addEventListener("click", stopNovaVoice);
+
+// Stop voice when the page is closed
+window.addEventListener("beforeunload", stopNovaVoice);
 
 
 /* SETTINGS */
