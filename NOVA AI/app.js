@@ -680,6 +680,59 @@ function clearSelectedFiles() {
   }
 }
 
+/* =====================================
+   NOVA AI — TEXT TO SPEECH
+===================================== */
+
+let novaSpeechEnabled = true;
+let novaIsSpeaking = false;
+
+function speakNova(text) {
+  if (!novaSpeechEnabled || !("speechSynthesis" in window)) {
+    return;
+  }
+
+  // Stop any previous speech
+  window.speechSynthesis.cancel();
+
+  const cleanText = String(text)
+    .replace(/```[\s\S]*?```/g, " Code block omitted. ")
+    .replace(/https?:\/\/\S+/g, " link ")
+    .replace(/[#*_`~]/g, "")
+    .trim();
+
+  if (!cleanText) return;
+
+  const speech = new SpeechSynthesisUtterance(cleanText);
+
+  speech.lang = "en-US";
+  speech.rate = 1;
+  speech.pitch = 1;
+  speech.volume = 1;
+
+  speech.onstart = () => {
+    novaIsSpeaking = true;
+  };
+
+  speech.onend = () => {
+    novaIsSpeaking = false;
+  };
+
+  speech.onerror = () => {
+    novaIsSpeaking = false;
+  };
+
+  window.speechSynthesis.speak(speech);
+}
+
+function stopNovaSpeech() {
+  if ("speechSynthesis" in window) {
+    window.speechSynthesis.cancel();
+  }
+
+  novaIsSpeaking = false;
+}
+
 
 /* VOICE INPUT */
 
