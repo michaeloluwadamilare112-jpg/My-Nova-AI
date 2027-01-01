@@ -204,12 +204,13 @@
         </p>
 
       </footer>
-      <!-- NOVA ADVANCED VOICE MODE -->
+
+<!-- NOVA REAL-TIME VOICE MODE -->
 <div class="voice-modal" id="voiceModal">
 
   <div class="voice-header">
     <span>NOVA VOICE</span>
-    <button id="closeVoiceBtn" type="button">✕</button>
+    <button id="closeVoiceBtn" type="button" aria-label="Close voice mode">✕</button>
   </div>
 
   <div class="voice-center">
@@ -224,15 +225,19 @@
     <h2 id="voiceTitle">NOVA</h2>
     <p id="voiceSubtitle">Ready to talk?</p>
 
+    <p id="voiceConnectionStatus">Not connected</p>
+
   </div>
 
   <div class="voice-controls">
 
-    <button id="voiceMuteBtn" type="button">
+    <button id="voiceMuteBtn" type="button"
+      aria-label="Mute microphone">
       🎙
     </button>
 
-    <button id="voiceEndBtn" type="button">
+    <button id="voiceEndBtn" type="button"
+      aria-label="End conversation">
       ✕
     </button>
 
@@ -243,6 +248,7 @@
   </p>
 
 </div>
+
 
     </main>
 
