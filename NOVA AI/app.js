@@ -27,6 +27,7 @@ const takePhotoBtn = document.getElementById("takePhotoBtn");
 const filePreview = document.getElementById("filePreview");
 
 const micBtn = document.getElementById("micBtn");
+const dictationBtn = document.getElementById("dictationBtn");
 const voiceStatus = document.getElementById("voiceStatus");
 const voiceStatusText = document.getElementById("voiceStatusText");
 
@@ -1040,3 +1041,98 @@ novaMessageInput?.addEventListener("keydown", event => {
 });
 
 updateNovaComposer();
+
+/* =====================================
+   NOVA AI — SPEECH TO TEXT DICTATION
+===================================== */
+
+const SpeechRecognition =
+  window.SpeechRecognition ||
+  window.webkitSpeechRecognition;
+
+let dictationRecognition = null;
+let isDictating = false;
+
+function updateDictationUI(active) {
+  if (!dictationBtn) return;
+
+  dictationBtn.classList.toggle("recording", active);
+
+  dictationBtn.setAttribute(
+    "aria-label",
+    active ? "Stop dictation" : "Speak a message"
+  );
+
+  dictationBtn.title = active
+    ? "Stop dictation"
+    : "Speak a message";
+}
+
+function startDictation() {
+  if (!SpeechRecognition) {
+    alert(
+      "Speech-to-text is not supported in this browser. Try Chrome."
+    );
+    return;
+  }
+
+  if (isDictating && dictationRecognition) {
+    dictationRecognition.stop();
+    return;
+  }
+
+  dictationRecognition = new SpeechRecognition();
+
+  dictationRecognition.lang = "en-US";
+  dictationRecognition.continuous = false;
+  dictationRecognition.interimResults = false;
+
+  dictationRecognition.onstart = () => {
+    isDictating = true;
+    updateDictationUI(true);
+  };
+
+  dictationRecognition.onresult = (event) => {
+    const transcript =
+      event.results[0][0].transcript.trim();
+
+    if (transcript && messageInput) {
+      const existingText = messageInput.value.trim();
+
+      messageInput.value = existingText
+        ? existingText + " " + transcript
+        : transcript;
+
+      messageInput.dispatchEvent(
+        new Event("input", { bubbles: true })
+      );
+
+      messageInput.focus();
+    }
+  };
+
+  dictationRecognition.onerror = (event) => {
+    console.warn(
+      "NOVA dictation error:",
+      event.error
+    );
+  };
+
+  dictationRecognition.onend = () => {
+    isDictating = false;
+    updateDictationUI(false);
+  };
+
+  try {
+    dictationRecognition.start();
+  } catch (error) {
+    console.error("Dictation failed:", error);
+    isDictating = false;
+    updateDictationUI(false);
+  }
+}
+
+dictationBtn?.addEventListener(
+  "click",
+  startDictation
+);
