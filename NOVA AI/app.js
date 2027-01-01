@@ -182,6 +182,7 @@ function loadChat(id) {
 
 /* DISPLAY MESSAGE */
 
+
 function displayMessage(role, content) {
   if (!messages) return null;
 
@@ -197,6 +198,93 @@ function displayMessage(role, content) {
   body.textContent = content;
 
   wrapper.append(label, body);
+
+  // NOVA MESSAGE ACTIONS
+  if (role !== "user") {
+    const toolbar = document.createElement("div");
+    toolbar.className = "message-actions";
+
+    function createAction(symbol, name, callback) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "message-action-btn";
+      button.textContent = symbol;
+      button.title = name;
+      button.setAttribute("aria-label", name);
+      button.addEventListener("click", callback);
+      toolbar.appendChild(button);
+      return button;
+    }
+
+    // COPY
+    createAction("▢", "Copy", async () => {
+      try {
+        await navigator.clipboard.writeText(content);
+      } catch (error) {
+        console.error("Copy failed:", error);
+      }
+    });
+
+    // LIKE
+    createAction("👍", "Good response", function () {
+      this.classList.toggle("selected");
+    });
+
+    // DISLIKE
+    createAction("👎", "Bad response", function () {
+      this.classList.toggle("selected");
+    });
+
+    // SPEAK
+    createAction("🔊", "Read aloud", () => {
+      if ("speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+        const utterance = new SpeechSynthesisUtterance(content);
+        window.speechSynthesis.speak(utterance);
+      }
+    });
+
+    // SHARE
+    createAction("•", "Share", async () => {
+      try {
+        if (navigator.share) {
+          await navigator.share({
+            title: "NOVA AI Response",
+            text: content
+          });
+        } else {
+          await navigator.clipboard.writeText(content);
+        }
+      } catch (error) {
+        if (error.name !== "AbortError") {
+          console.error("Sharing failed:", error);
+        }
+      }
+    });
+
+    // MORE
+    createAction("⋮", "More", () => {
+      const menu = document.createElement("div");
+      menu.className = "message-more-menu";
+
+      const copyOption = document.createElement("button");
+      copyOption.textContent = "Copy response";
+      copyOption.onclick = async () => {
+        try {
+          await navigator.clipboard.writeText(content);
+          menu.remove();
+        } catch (error) {
+          console.error("Copy failed:", error);
+        }
+      };
+
+      menu.appendChild(copyOption);
+      toolbar.appendChild(menu);
+    });
+
+    wrapper.appendChild(toolbar);
+  }
+
   messages.appendChild(wrapper);
 
   if (chatArea) {
@@ -205,6 +293,7 @@ function displayMessage(role, content) {
 
   return wrapper;
 }
+
 
 /* NOVA — IMAGE MESSAGE DISPLAY */
 
