@@ -819,3 +819,314 @@ body.sidebar-open {
 .composer .send-btn:active {
   transform: scale(0.92);
 }
+
+/* =========================================
+   NOVA AI — PREMIUM RGB NEON COMPOSER
+========================================= */
+
+/* Animated RGB composer border */
+.composer {
+  position: relative;
+  isolation: isolate;
+  border: 1px solid transparent;
+
+  background:
+    linear-gradient(#303030, #303030) padding-box,
+    linear-gradient(
+      120deg,
+      #00ff66,
+      #258bff,
+      #ff3030,
+      #ffe600,
+      #00ff66
+    ) border-box;
+
+  background-size: auto, 300% 300%;
+
+  animation: novaRGBBorder 8s ease infinite;
+
+  box-shadow:
+    0 0 8px rgba(0,255,102,0.08),
+    0 0 15px rgba(37,139,255,0.07);
+}
+
+.composer:focus-within {
+  box-shadow:
+    0 0 8px rgba(0,255,102,0.15),
+    0 0 15px rgba(37,139,255,0.12),
+    0 0 22px rgba(255,48,48,0.08);
+}
+
+/* RGB border movement */
+@keyframes novaRGBBorder {
+  0%   { background-position: 0% 50%; }
+  50%  { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+/* Shared button styling */
+.composer .dictation-btn,
+.composer .mic-btn,
+.composer .send-btn {
+  width: 42px;
+  height: 42px;
+  min-width: 42px;
+  min-height: 42px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  transition: transform .25s ease, box-shadow .25s ease;
+}
+
+.composer button svg {
+  display: block;
+}
+
+/* NEON GREEN — DICTATION */
+.composer .dictation-btn {
+  background: rgba(0,255,102,0.07);
+  color: #00ff66;
+  border: 1px solid rgba(0,255,102,0.35);
+  box-shadow:
+    0 0 7px rgba(0,255,102,0.25),
+    inset 0 0 7px rgba(0,255,102,0.08);
+}
+
+.composer .dictation-btn:hover {
+  background: rgba(0,255,102,0.16);
+  box-shadow:
+    0 0 12px rgba(0,255,102,0.55),
+    0 0 23px rgba(0,255,102,0.2);
+}
+
+/* ELECTRIC BLUE — REAL-TIME VOICE */
+.composer .mic-btn {
+  display: flex;
+  background: rgba(37,139,255,0.10) !important;
+  color: #45a5ff;
+  border: 1px solid rgba(37,139,255,0.5) !important;
+  box-shadow:
+    0 0 9px rgba(37,139,255,0.35),
+    inset 0 0 8px rgba(37,139,255,0.12);
+}
+
+.composer .mic-btn:hover {
+  background: rgba(37,139,255,0.2) !important;
+  box-shadow:
+    0 0 14px rgba(37,139,255,0.65),
+    0 0 25px rgba(37,139,255,0.25);
+}
+
+/* Active voice mode */
+.composer .mic-btn.recording {
+  color: #ffffff;
+  animation: novaVoicePulse 1.2s infinite;
+  box-shadow:
+    0 0 12px #258bff,
+    0 0 25px rgba(37,139,255,0.65);
+}
+
+@keyframes novaVoicePulse {
+  50% {
+    box-shadow:
+      0 0 18px #258bff,
+      0 0 32px rgba(37,139,255,0.75);
+  }
+}
+
+/* RGB SEND BUTTON */
+.composer .send-btn {
+  display: none;
+  color: white;
+  background:
+    linear-gradient(#080808, #080808) padding-box,
+    conic-gradient(
+      #00ff66,
+      #258bff,
+      #ff3030,
+      #ffe600,
+      #00ff66
+    ) border-box;
+  border: 2px solid transparent;
+  box-shadow:
+    0 0 9px rgba(0,255,102,0.25),
+    0 0 13px rgba(37,139,255,0.2);
+}
+
+.composer .send-btn:hover {
+  transform: scale(1.08);
+  box-shadow:
+    0 0 12px rgba(0,255,102,0.5),
+    0 0 20px rgba(37,139,255,0.4),
+    0 0 25px rgba(255,48,48,0.2);
+}
+
+/* Typing state */
+.composer.has-message .mic-btn {
+  display: none;
+}
+
+.composer.has-message .send-btn {
+  display: flex;
+}
+
+/* Button press effect */
+.composer .dictation-btn:active,
+.composer .mic-btn:active,
+.composer .send-btn:active {
+  transform: scale(0.91);
+}
+
+/* Keyboard accessibility */
+.composer button:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 3px;
+}
+
+/* Respect reduced-motion settings */
+@media (prefers-reduced-motion: reduce) {
+  .composer,
+  .composer button,
+  .composer .mic-btn.recording {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* =========================================
+   NOVA AI — RGB NEON CHAT INTERFACE
+========================================= */
+
+/* Main chat background */
+.chat-area {
+  position: relative;
+  background:
+    radial-gradient(
+      ellipse at 10% 15%,
+      rgba(0,255,102,0.035),
+      transparent 40%
+    ),
+    radial-gradient(
+      ellipse at 90% 25%,
+      rgba(37,139,255,0.045),
+      transparent 42%
+    ),
+    radial-gradient(
+      ellipse at 50% 95%,
+      rgba(255,48,48,0.025),
+      transparent 45%
+    ),
+    #212121;
+}
+
+/* RGB glow around user messages */
+.user .message-content {
+  border: 1px solid transparent;
+  background:
+    linear-gradient(#303030,#303030) padding-box,
+    linear-gradient(
+      120deg,
+      #00ff66,
+      #258bff,
+      #ff3030,
+      #ffe600
+    ) border-box;
+
+  box-shadow:
+    0 0 9px rgba(0,255,102,0.09),
+    0 0 13px rgba(37,139,255,0.07);
+}
+
+/* Assistant message subtle neon accent */
+.assistant .message-content {
+  border-left: 2px solid transparent;
+  border-image:
+    linear-gradient(
+      to bottom,
+      #00ff66,
+      #258bff,
+      #ff3030,
+      #ffe600
+    ) 1;
+  padding-left: 13px;
+}
+
+/* Welcome logo RGB glow */
+.welcome-logo {
+  background: linear-gradient(
+    135deg,
+    #00ff66,
+    #258bff,
+    #ff3030,
+    #ffe600
+  );
+  background-size: 300% 300%;
+  animation: novaRGBBorder 7s ease infinite;
+
+  box-shadow:
+    0 0 12px rgba(0,255,102,0.25),
+    0 0 22px rgba(37,139,255,0.18),
+    0 0 30px rgba(255,48,48,0.12);
+}
+
+/* NOVA brand logo */
+.brand-logo {
+  background: linear-gradient(
+    135deg,
+    #00ff66,
+    #258bff,
+    #ff3030,
+    #ffe600
+  );
+  background-size: 300% 300%;
+  animation: novaRGBBorder 8s ease infinite;
+
+  box-shadow:
+    0 0 10px rgba(0,255,102,0.2),
+    0 0 17px rgba(37,139,255,0.15);
+}
+
+/* New chat button */
+.new-chat {
+  transition: .25s ease;
+}
+
+.new-chat:hover {
+  border-color: rgba(0,255,102,0.55);
+  box-shadow: 0 0 12px rgba(0,255,102,0.12);
+}
+
+/* Chat history hover */
+.chat-history > * {
+  transition: background .2s ease;
+}
+
+/* RGB focus accent for text input */
+.composer textarea:focus {
+  caret-color: #00ff66;
+}
+
+/* Subtle neon scrollbar */
+.chat-area::-webkit-scrollbar {
+  width: 5px;
+}
+
+.chat-area::-webkit-scrollbar-thumb {
+  background: linear-gradient(
+    #00ff66,
+    #258bff,
+    #ff3030,
+    #ffe600
+  );
+  border-radius: 10px;
+}
+
+/* Keep neon effects subtle on small screens */
+@media (max-width: 768px) {
+  .user .message-content {
+    box-shadow: 0 0 8px rgba(37,139,255,0.10);
+  }
+}
