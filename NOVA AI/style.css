@@ -1509,3 +1509,31 @@ body.sidebar-open {
   cursor: pointer;
   font-size: 17px;
 }
+/* NOVA — COMPACT ATTACHMENT PREVIEW */
+
+.file-preview {
+  width: 100%;
+  max-width: 780px;
+  max-height: 110px;
+  overflow-y: auto;
+  flex-shrink: 0;
+  padding: 6px 4px 10px;
+  gap: 8px;
+  align-items: center;
+}
+
+.file-card {
+  flex: 0 1 190px;
+}
+
+/* KEEP MESSAGE INPUT AVAILABLE */
+
+.composer textarea,
+#messageInput {
+  min-height: 48px;
+  max-height: 160px;
+  flex: 1;
+  width: 100%;
+  resize: none;
+  overflow-y: auto;
+}
