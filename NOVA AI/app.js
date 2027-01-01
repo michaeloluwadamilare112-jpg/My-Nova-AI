@@ -1021,8 +1021,9 @@ const novaSendButton = document.getElementById("sendBtn");
 function updateNovaComposer() {
   if (!novaComposer || !novaMessageInput) return;
 
-  const hasMessage = novaMessageInput.value.trim().length > 0;
-
+  const hasMessage =
+  novaMessageInput.value.trim().length > 0 ||
+  selectedFiles.length > 0;
   novaComposer.classList.toggle("has-message", hasMessage);
 }
 
@@ -1070,9 +1071,7 @@ function updateDictationUI(active) {
 
 function startDictation() {
   if (!SpeechRecognition) {
-    alert(
-      "Speech-to-text is not supported in this browser. Try Chrome."
-    );
+    alert("Speech recognition is not supported in this browser.");
     return;
   }
 
@@ -1094,28 +1093,25 @@ function startDictation() {
 
   dictationRecognition.onresult = (event) => {
     const transcript =
-      event.results[0][0].transcript.trim();
+      event.results?.[0]?.[0]?.transcript?.trim();
 
-    if (transcript && messageInput) {
-      const existingText = messageInput.value.trim();
+    if (!transcript || !messageInput) return;
 
-      messageInput.value = existingText
-        ? existingText + " " + transcript
-        : transcript;
+    const existingText = messageInput.value.trim();
 
-      messageInput.dispatchEvent(
-        new Event("input", { bubbles: true })
-      );
+    messageInput.value = existingText
+      ? existingText + " " + transcript
+      : transcript;
 
-      messageInput.focus();
-    }
+    messageInput.dispatchEvent(
+      new Event("input", { bubbles: true })
+    );
+
+    messageInput.focus();
   };
 
   dictationRecognition.onerror = (event) => {
-    console.warn(
-      "NOVA dictation error:",
-      event.error
-    );
+    console.warn("NOVA dictation error:", event.error);
   };
 
   dictationRecognition.onend = () => {
@@ -1132,7 +1128,4 @@ function startDictation() {
   }
 }
 
-dictationBtn?.addEventListener(
-  "click",
-  startDictation
-);
+dictationBtn?.addEventListener("click", startDictation);
