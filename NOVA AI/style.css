@@ -1537,3 +1537,62 @@ body.sidebar-open {
   resize: none;
   overflow-y: auto;
 }
+/* NOVA — CHATGPT STYLE ATTACHMENT COMPOSER */
+
+.composer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+  padding: 10px;
+}
+
+/* IMAGE PREVIEW ON TOP */
+
+.composer .file-preview {
+  order: -1;
+  flex: 0 0 100%;
+  width: 100%;
+  max-width: 100%;
+  margin: 0;
+  padding: 5px 4px 10px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+
+/* HIDE EMPTY PREVIEW */
+
+.composer .file-preview:empty {
+  display: none;
+}
+
+/* TEXT INPUT BELOW IMAGE */
+
+.composer #messageInput {
+  order: 1;
+  flex: 1 1 0;
+  width: auto;
+  min-width: 0;
+  min-height: 42px;
+  max-height: 120px;
+  padding: 10px 4px;
+  resize: none;
+}
+
+/* KEEP COMPOSER BUTTONS ON THE BOTTOM ROW */
+
+.composer .composer-btn,
+.composer .send-btn {
+  order: 1;
+  flex-shrink: 0;
+}
+
+/* LARGER IMAGE THUMBNAIL */
+
+.composer .file-card img {
+  width: 65px;
+  height: 55px;
+  object-fit: cover;
+  border-radius: 9px;
+}
