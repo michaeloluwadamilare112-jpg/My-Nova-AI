@@ -374,10 +374,9 @@ const supported = ["pdf", "txt", "docx", "jpg", "jpeg", "png", "webp"];
       return;
     }
 
-    const userContent =
-      (text || "Please analyse this document.") +
-      "\n\n📎 Attached document: " + file.name;
-
+    const userContent = text
+  ? text + "\n\n📎 Attached file: " + file.name
+  : "📎 Attached file: " + file.name;
     chat.messages.push({
       role: "user",
       content: userContent
