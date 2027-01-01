@@ -206,9 +206,7 @@ function displayMessage(role, content) {
   return wrapper;
 }
 
-/* =====================================
-   NOVA — DISPLAY UPLOADED IMAGES
-===================================== */
+/* NOVA — IMAGE MESSAGE DISPLAY */
 
 function renderAttachmentInMessage(wrapper, file) {
   if (!wrapper || !file) return;
@@ -217,6 +215,8 @@ function renderAttachmentInMessage(wrapper, file) {
   if (!body) return;
 
   if (file.type.startsWith("image/")) {
+    wrapper.classList.add("has-image-attachment");
+
     const image = document.createElement("img");
 
     image.className = "message-attachment-image";
@@ -228,14 +228,15 @@ function renderAttachmentInMessage(wrapper, file) {
       window.open(image.src, "_blank");
     });
 
-    body.appendChild(image);
+    body.insertBefore(image, body.firstChild);
+
   } else {
     const attachment = document.createElement("div");
 
     attachment.className = "message-document";
-    attachment.textContent = "📎 " + file.name;
+    attachment.textContent = "📄 " + file.name;
 
-    body.appendChild(attachment);
+    body.insertBefore(attachment, body.firstChild);
   }
 }
 /* TYPING INDICATOR */
