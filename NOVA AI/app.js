@@ -1043,13 +1043,13 @@ if (chats.length > 0) {
 const novaComposer = document.querySelector(".composer");
 const novaMessageInput = document.getElementById("messageInput");
 const novaSendButton = document.getElementById("sendBtn");
-
 function updateNovaComposer() {
   if (!novaComposer || !novaMessageInput) return;
 
   const hasMessage =
-  novaMessageInput.value.trim().length > 0 ||
-  selectedFiles.length > 0;
+    novaMessageInput.value.trim().length > 0 ||
+    selectedFiles.length > 0;
+
   novaComposer.classList.toggle("has-message", hasMessage);
 }
 
