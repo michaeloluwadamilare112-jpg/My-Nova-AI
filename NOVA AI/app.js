@@ -206,7 +206,38 @@ function displayMessage(role, content) {
   return wrapper;
 }
 
+/* =====================================
+   NOVA — DISPLAY UPLOADED IMAGES
+===================================== */
 
+function renderAttachmentInMessage(wrapper, file) {
+  if (!wrapper || !file) return;
+
+  const body = wrapper.querySelector(".message-content");
+  if (!body) return;
+
+  if (file.type.startsWith("image/")) {
+    const image = document.createElement("img");
+
+    image.className = "message-attachment-image";
+    image.src = URL.createObjectURL(file);
+    image.alt = file.name;
+    image.loading = "lazy";
+
+    image.addEventListener("click", () => {
+      window.open(image.src, "_blank");
+    });
+
+    body.appendChild(image);
+  } else {
+    const attachment = document.createElement("div");
+
+    attachment.className = "message-document";
+    attachment.textContent = "📎 " + file.name;
+
+    body.appendChild(attachment);
+  }
+}
 /* TYPING INDICATOR */
 
 function showTyping() {
