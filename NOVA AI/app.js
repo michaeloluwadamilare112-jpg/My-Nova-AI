@@ -405,14 +405,16 @@ const supported = ["pdf", "txt", "docx", "jpg", "jpeg", "png", "webp"];
       alert("This document exceeds the 10MB upload limit.");
       return;
     }
+const userContent = file.type.startsWith("image/")
+  ? text
+  : text
+    ? text + "\n\n📎 Attached file: " + file.name
+    : "📎 Attached file: " + file.name;
 
-    const userContent = text
-  ? text + "\n\n📎 Attached file: " + file.name
-  : "📎 Attached file: " + file.name;
-    chat.messages.push({
-      role: "user",
-      content: userContent
-    });
+chat.messages.push({
+  role: "user",
+  content: userContent
+});
 
     if (chat.messages.length === 1) {
       chat.title = text.slice(0, 30) || "Document analysis";
