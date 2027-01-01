@@ -1431,3 +1431,81 @@ body.sidebar-open {
     animation: none !important;
   }
 }
+/* =====================================
+   NOVA — PREMIUM ATTACHMENT PREVIEWS
+===================================== */
+
+.file-preview {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 10px 0;
+}
+
+.file-card {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 220px;
+  max-width: 100%;
+  min-width: 0;
+  padding: 10px;
+  border: 1px solid rgba(0, 255, 136, 0.25);
+  border-radius: 14px;
+  background: rgba(25, 30, 30, 0.9);
+  box-shadow: 0 0 12px rgba(0, 255, 136, 0.08);
+}
+
+.file-thumbnail {
+  width: 58px;
+  height: 58px;
+  flex-shrink: 0;
+  object-fit: cover;
+  border-radius: 9px;
+}
+
+.file-icon {
+  width: 58px;
+  height: 58px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 9px;
+  background: rgba(0, 255, 136, 0.1);
+  font-size: 28px;
+}
+
+.file-info {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 5px;
+}
+
+.file-info strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12px;
+  color: #fff;
+}
+
+.file-info small {
+  color: #aaa;
+  font-size: 11px;
+}
+
+.remove-file {
+  position: absolute;
+  top: -7px;
+  right: -7px;
+  width: 23px;
+  height: 23px;
+  border: 1px solid rgba(255,255,255,0.2);
+  border-radius: 50%;
+  background: #292929;
+  color: white;
+  cursor: pointer;
+  font-size: 17px;
+}
