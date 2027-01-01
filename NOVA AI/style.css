@@ -1310,3 +1310,124 @@ body.sidebar-open {
     animation: none !important;
   }
 }
+
+/* =========================================
+   NOVA AI — PREMIUM CHAT EXPERIENCE
+========================================= */
+
+/* DYNAMIC RGB CHAT BACKGROUND */
+.chat-area {
+  background-size: 200% 200%;
+  animation: novaChatAtmosphere 18s ease-in-out infinite alternate;
+}
+
+@keyframes novaChatAtmosphere {
+  0% {
+    background-position: 0% 0%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 100%;
+  }
+}
+
+/* LARGER USER MESSAGE BUBBLES */
+.user .message-content {
+  max-width: 88%;
+  padding: 15px 19px;
+  border-radius: 20px 20px 5px 20px;
+
+  background:
+    linear-gradient(#292929, #292929) padding-box,
+    linear-gradient(
+      135deg,
+      #00ff66,
+      #258bff,
+      #ff3030,
+      #ffe600
+    ) border-box;
+
+  border: 1px solid transparent;
+
+  box-shadow:
+    0 0 10px rgba(0,255,102,0.12),
+    0 0 15px rgba(37,139,255,0.10);
+
+  transition: box-shadow .3s ease;
+}
+
+/* USER MESSAGE HOVER */
+.user .message-content:hover {
+  box-shadow:
+    0 0 14px rgba(0,255,102,0.2),
+    0 0 20px rgba(37,139,255,0.16);
+}
+
+/* NOVA ASSISTANT RESPONSES */
+.assistant .message-content {
+  padding: 5px 15px;
+  border-left: 2px solid #00ff66;
+
+  box-shadow:
+    -5px 0 13px rgba(0,255,102,0.10);
+
+  animation: novaResponseGlow 4s ease-in-out infinite alternate;
+}
+
+@keyframes novaResponseGlow {
+  from {
+    box-shadow:
+      -4px 0 9px rgba(0,255,102,0.08);
+  }
+
+  to {
+    box-shadow:
+      -5px 0 17px rgba(37,139,255,0.20);
+  }
+}
+
+/* SMOOTH MESSAGE ENTRANCE */
+.message {
+  animation: novaMessageEnter .45s ease both;
+}
+
+@keyframes novaMessageEnter {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* BETTER MESSAGE SPACING */
+.messages {
+  gap: 30px;
+}
+
+/* MOBILE OPTIMIZATION */
+@media (max-width: 768px) {
+  .user .message-content {
+    max-width: 92%;
+    padding: 13px 16px;
+    border-radius: 18px 18px 5px 18px;
+  }
+
+  .messages {
+    gap: 25px;
+  }
+}
+
+/* ACCESSIBILITY */
+@media (prefers-reduced-motion: reduce) {
+  .chat-area,
+  .assistant .message-content,
+  .message {
+    animation: none !important;
+  }
+}
