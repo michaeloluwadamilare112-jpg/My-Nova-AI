@@ -1130,3 +1130,62 @@ body.sidebar-open {
     box-shadow: 0 0 8px rgba(37,139,255,0.10);
   }
 }
+
+/* =================================
+   NOVA — ENHANCED RGB CHAT GLOW
+================================= */
+
+.chat-area {
+  background:
+    radial-gradient(
+      circle at 5% 20%,
+      rgba(0,255,102,0.09),
+      transparent 38%
+    ),
+    radial-gradient(
+      circle at 95% 35%,
+      rgba(37,139,255,0.10),
+      transparent 38%
+    ),
+    radial-gradient(
+      circle at 50% 95%,
+      rgba(255,48,48,0.07),
+      transparent 40%
+    ),
+    radial-gradient(
+      circle at 50% 50%,
+      rgba(255,230,0,0.025),
+      transparent 65%
+    ),
+    #212121;
+}
+
+/* USER CHAT BUBBLES */
+.user .message-content {
+  border: 1px solid transparent;
+  background:
+    linear-gradient(#292929,#292929) padding-box,
+    linear-gradient(
+      120deg,
+      #00ff66,
+      #258bff,
+      #ff3030,
+      #ffe600
+    ) border-box;
+
+  box-shadow:
+    0 0 10px rgba(0,255,102,0.13),
+    0 0 16px rgba(37,139,255,0.10);
+}
+
+/* NOVA RESPONSE GLOW */
+.assistant .message-content {
+  border-left: 2px solid #00ff66;
+  box-shadow: -5px 0 14px rgba(0,255,102,0.09);
+  padding-left: 15px;
+}
+
+/* SMOOTH MESSAGE APPEARANCE */
+.message {
+  animation: appear .35s ease;
+}
