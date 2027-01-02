@@ -560,9 +560,50 @@ async function analyzeUploadedFile(file, question) {
 
 
 /* =====================================
-   SEND MESSAGE + DOCUMENT UPLOAD
+   NOVA IMAGE ANALYSIS
 ===================================== */
 
+const IMAGE_API_URL =
+  "https://my-nova-backend-2.onrender.com/api/analyze-image";
+
+async function analyzeUploadedImage(file, question) {
+  const formData = new FormData();
+
+  formData.append("image", file);
+  formData.append(
+    "question",
+    question || "Examine this image and explain what is visible."
+  );
+
+  const response = await fetch(IMAGE_API_URL, {
+    method: "POST",
+    body: formData
+  });
+
+  let data;
+
+  try {
+    data = await response.json();
+  } catch (error) {
+    throw new Error("The image server returned an invalid response.");
+  }
+
+  if (!response.ok) {
+    throw new Error(
+      data.error || "NOVA could not analyse this image."
+    );
+  }
+
+  if (!data.reply) {
+    throw new Error("NOVA returned an empty image analysis.");
+  }
+
+  return data.reply;
+}
+
+/* =====================================
+   SEND MESSAGE + DOCUMENT UPLOAD
+===================================== */
 async function sendMessage() {
   if (!messageInput || isSending) return;
 
