@@ -1853,3 +1853,64 @@ body.sidebar-open {
 .message-action-btn:active {
   transform: scale(.93);
 }
+/* NOVA — CUSTOM ACTION TOOLTIPS */
+
+.message-action-btn {
+  position: relative;
+}
+
+.message-action-btn::after {
+  content: attr(data-tooltip);
+  position: absolute;
+  bottom: calc(100% + 10px);
+  left: 50%;
+  transform: translateX(-50%) translateY(5px);
+
+  padding: 6px 10px;
+  border-radius: 7px;
+
+  background: #303030;
+  border: 1px solid rgba(255,255,255,.1);
+
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 500;
+  white-space: nowrap;
+
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+
+  transition: .2s ease;
+  z-index: 100;
+}
+
+.message-action-btn:hover::after {
+  opacity: 1;
+  visibility: visible;
+  transform: translateX(-50%) translateY(0);
+
+  box-shadow: 0 0 10px rgba(0,255,136,.15);
+}
+/* NOVA — FULLY TRANSPARENT ACTION BUTTONS */
+
+.message-action-btn,
+.message-action-btn:focus,
+.message-action-btn:active {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+.message-action-btn:hover {
+  background: transparent !important;
+  color: #ffffff;
+  box-shadow:
+    0 0 6px rgba(0,255,136,.25),
+    0 0 10px rgba(0,140,255,.18) !important;
+}
+
+.message-action-btn.selected {
+  background: transparent !important;
+  color: #ffffff;
+}
