@@ -1255,6 +1255,295 @@ closeVoiceBtn?.addEventListener("click", stopNovaVoice);
 window.addEventListener("beforeunload", stopNovaVoice);
 
 
+/* =====================================
+   NOVA SCAN — LIVE CAMERA ENGINE
+===================================== */
+
+const novaScanBtn = document.getElementById("novaScanBtn");
+const novaScanModal = document.getElementById("novaScanModal");
+const closeScanBtn = document.getElementById("closeScanBtn");
+
+const novaCamera = document.getElementById("novaCamera");
+const cameraPlaceholder = document.getElementById("cameraPlaceholder");
+const cameraStatus = document.getElementById("cameraStatus");
+
+const startCameraBtn = document.getElementById("startCameraBtn");
+const captureScanBtn = document.getElementById("captureScanBtn");
+const switchCameraBtn = document.getElementById("switchCameraBtn");
+
+const scanCategory = document.getElementById("scanCategory");
+const scanQuestion = document.getElementById("scanQuestion");
+const scanResult = document.getElementById("scanResult");
+const novaCaptureCanvas = document.getElementById("novaCaptureCanvas");
+
+let novaCameraStream = null;
+let novaFacingMode = "environment";
+let novaScanBusy = false;
+
+
+/* START LIVE CAMERA */
+
+async function startNovaCamera() {
+  if (!novaCamera || !navigator.mediaDevices?.getUserMedia) {
+    if (cameraStatus) {
+      cameraStatus.textContent =
+        "Camera unavailable. Use a supported HTTPS browser.";
+    }
+    return;
+  }
+
+  stopNovaCamera();
+
+  if (cameraStatus) {
+    cameraStatus.textContent = "Requesting camera permission...";
+  }
+
+  if (startCameraBtn) {
+    startCameraBtn.disabled = true;
+  }
+
+  try {
+    novaCameraStream = await navigator.mediaDevices.getUserMedia({
+      video: {
+        facingMode: { ideal: novaFacingMode },
+        width: { ideal: 1280 },
+        height: { ideal: 720 }
+      },
+      audio: false
+    });
+
+    novaCamera.srcObject = novaCameraStream;
+    await novaCamera.play();
+
+    if (cameraPlaceholder) {
+      cameraPlaceholder.style.display = "none";
+    }
+
+    novaCamera.style.display = "block";
+
+    if (captureScanBtn) {
+      captureScanBtn.disabled = false;
+    }
+
+    if (cameraStatus) {
+      cameraStatus.textContent = "Camera connected. Ready to scan.";
+    }
+
+  } catch (error) {
+    console.error("NOVA camera error:", error);
+
+    stopNovaCamera();
+
+    if (cameraStatus) {
+      cameraStatus.textContent =
+        error.name === "NotAllowedError"
+          ? "Camera permission denied. Allow camera access in browser settings."
+          : "Could not start camera. Check camera availability.";
+    }
+
+  } finally {
+    if (startCameraBtn) {
+      startCameraBtn.disabled = false;
+    }
+  }
+}
+
+
+/* STOP CAMERA AND RELEASE PERMISSION */
+
+function stopNovaCamera() {
+  if (novaCameraStream) {
+    novaCameraStream.getTracks().forEach(track => track.stop());
+    novaCameraStream = null;
+  }
+
+  if (novaCamera) {
+    novaCamera.pause();
+    novaCamera.srcObject = null;
+    novaCamera.style.display = "none";
+  }
+
+  if (cameraPlaceholder) {
+    cameraPlaceholder.style.display = "flex";
+  }
+
+  if (captureScanBtn) {
+    captureScanBtn.disabled = true;
+  }
+}
+
+
+/* OPEN SCANNER */
+
+novaScanBtn?.addEventListener("click", () => {
+  novaScanModal?.classList.add("active");
+
+  if (scanResult) {
+    scanResult.textContent = "";
+  }
+
+  startNovaCamera();
+});
+
+
+/* CLOSE SCANNER */
+
+function closeNovaScan() {
+  stopNovaCamera();
+
+  novaScanModal?.classList.remove("active");
+
+  novaScanBusy = false;
+
+  if (cameraStatus) {
+    cameraStatus.textContent = "Camera not started";
+  }
+
+  if (captureScanBtn) {
+    captureScanBtn.disabled = true;
+    captureScanBtn.textContent = "◎ CAPTURE & ANALYSE";
+  }
+}
+
+closeScanBtn?.addEventListener("click", closeNovaScan);
+
+
+/* MANUAL CAMERA START */
+
+startCameraBtn?.addEventListener("click", startNovaCamera);
+
+
+/* SWITCH FRONT / BACK CAMERA */
+
+switchCameraBtn?.addEventListener("click", async () => {
+  novaFacingMode =
+    novaFacingMode === "environment" ? "user" : "environment";
+
+  await startNovaCamera();
+});
+
+
+/* CAPTURE AND ANALYSE */
+
+captureScanBtn?.addEventListener("click", async () => {
+  if (!novaCameraStream || !novaCamera || novaScanBusy) {
+    return;
+  }
+
+  const width = novaCamera.videoWidth;
+  const height = novaCamera.videoHeight;
+
+  if (!width || !height) {
+    if (cameraStatus) {
+      cameraStatus.textContent = "Camera is not ready yet.";
+    }
+    return;
+  }
+
+  novaScanBusy = true;
+  captureScanBtn.disabled = true;
+  captureScanBtn.textContent = "ANALYSING...";
+
+  if (cameraStatus) {
+    cameraStatus.textContent = "Capturing image...";
+  }
+
+  if (scanResult) {
+    scanResult.textContent = "NOVA is examining the image...";
+  }
+
+  try {
+    novaCaptureCanvas.width = width;
+    novaCaptureCanvas.height = height;
+
+    const context = novaCaptureCanvas.getContext("2d");
+
+    context.drawImage(novaCamera, 0, 0, width, height);
+
+    const imageBlob = await new Promise((resolve, reject) => {
+      novaCaptureCanvas.toBlob(blob => {
+        if (blob) resolve(blob);
+        else reject(new Error("Could not capture camera image."));
+      }, "image/jpeg", 0.88);
+    });
+
+    const imageFile = new File(
+      [imageBlob],
+      "nova-scan.jpg",
+      { type: "image/jpeg" }
+    );
+
+    const category = scanCategory?.value || "general";
+    const userQuestion = scanQuestion?.value.trim() || "";
+
+    const categoryInstructions = {
+      general: "Identify the visible object or subject. Explain the visual evidence and uncertainty.",
+      product: "Examine the visible product and readable ingredients or labels. Explain relevant general information and potential safety considerations.",
+      plant: "Suggest a possible plant identification based on visible features. Explain uncertainty and general safety precautions. Do not recommend eating it.",
+      health: "Provide general health information only. Do not diagnose, prescribe medication, or recommend treatment from an image. Explain when professional medical assessment may be appropriate.",
+      safety: "Identify visible potential hazards. Explain general risks and safe precautions. Do not provide instructions for handling dangerous substances or equipment."
+    };
+
+    const question = `
+NOVA SCAN CATEGORY: ${category}
+
+TASK:
+${categoryInstructions[category] || categoryInstructions.general}
+
+USER QUESTION:
+${userQuestion || "Examine the visible subject and explain what can reasonably be determined."}
+
+RESPONSE REQUIREMENTS:
+- Describe only what can reasonably be observed.
+- Distinguish visible evidence from possibilities.
+- Explain relevant effects or risks in general terms.
+- Give safe, practical next steps.
+- Clearly state uncertainty when identification is not reliable.
+- Never claim that an image alone confirms a medical diagnosis.
+- For possible urgent health or safety concerns, recommend contacting an appropriate qualified professional or emergency service.
+`;
+
+    if (cameraStatus) {
+      cameraStatus.textContent = "Sending image to NOVA AI...";
+    }
+
+    const reply = await analyzeUploadedImage(imageFile, question);
+
+    if (scanResult) {
+      scanResult.textContent = reply;
+    }
+
+    if (cameraStatus) {
+      cameraStatus.textContent = "Analysis complete.";
+    }
+
+  } catch (error) {
+    console.error("NOVA SCAN ERROR:", error);
+
+    if (scanResult) {
+      scanResult.textContent =
+        "NOVA couldn't complete the scan: " + error.message;
+    }
+
+    if (cameraStatus) {
+      cameraStatus.textContent = "Scan failed. Please try again.";
+    }
+
+  } finally {
+    novaScanBusy = false;
+
+    if (captureScanBtn) {
+      captureScanBtn.disabled = !novaCameraStream;
+      captureScanBtn.textContent = "◎ CAPTURE & ANALYSE";
+    }
+  }
+});
+
+
+/* RELEASE CAMERA WHEN PAGE CLOSES */
+
+window.addEventListener("beforeunload", stopNovaCamera);
+
 /* SETTINGS */
 
 settingsBtn?.addEventListener("click", () => {
