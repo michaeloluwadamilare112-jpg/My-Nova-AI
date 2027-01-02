@@ -568,8 +568,7 @@ const IMAGE_API_URL =
 
 async function analyzeUploadedImage(file, question) {
   const formData = new FormData();
-
-  formData.append("image", file);
+formData.append("file", file);
   formData.append(
     "question",
     question || "Examine this image and explain what is visible."
