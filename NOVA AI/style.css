@@ -1914,3 +1914,59 @@ body.sidebar-open {
   background: transparent !important;
   color: #ffffff;
 }
+/* NOVA — PREMIUM MORE OPTIONS MENU */
+
+.message-more-menu {
+  position: absolute;
+  bottom: 42px;
+  left: 0;
+  min-width: 165px;
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+
+  background: rgba(35,35,35,.96);
+  backdrop-filter: blur(14px);
+
+  border: 1px solid rgba(255,255,255,.1);
+  border-radius: 12px;
+
+  box-shadow: 0 8px 30px rgba(0,0,0,.35);
+
+  animation: novaMenuIn .18s ease;
+  z-index: 100;
+}
+
+.message-more-menu button {
+  width: 100%;
+  padding: 10px 12px;
+
+  background: transparent !important;
+  border: none !important;
+  border-radius: 8px;
+
+  color: #e5e5e5;
+  text-align: left;
+  font-size: 13px;
+
+  cursor: pointer;
+  transition: .2s ease;
+}
+
+.message-more-menu button:hover {
+  background: rgba(255,255,255,.08) !important;
+  color: #fff;
+  box-shadow: 0 0 8px rgba(0,255,136,.12);
+}
+
+@keyframes novaMenuIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
