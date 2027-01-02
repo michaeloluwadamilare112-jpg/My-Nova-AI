@@ -218,8 +218,9 @@ function displayMessage(role, content) {
       const button = document.createElement("button");
       button.type = "button";
       button.className = "message-action-btn";
-      button.title = name;
-      button.setAttribute("aria-label", name);
+      button.title = "";
+button.dataset.tooltip = name;
+button.setAttribute("aria-label", name);
 
       button.innerHTML = `
         <svg viewBox="0 0 24 24"
@@ -242,80 +243,156 @@ function displayMessage(role, content) {
     }
 
     // COPY
-    createAction("copy", "Copy", async () => {
-      try {
-        await navigator.clipboard.writeText(content);
-      } catch (error) {
-        console.error("Copy failed:", error);
-      }
-    });
+    const copyButton = createAction("copy", "Copy", async () => {
+  try {
+    await navigator.clipboard.writeText(content);
+
+    copyButton.dataset.tooltip = "Copied!";
+    copyButton.classList.add("copied");
+
+    setTimeout(() => {
+      copyButton.dataset.tooltip = "Copy";
+      copyButton.classList.remove("copied");
+    }, 1800);
+
+  } catch (error) {
+    console.error("Copy failed:", error);
+  }
+});
 
     // LIKE
-    createAction("like", "Good response", function () {
-      this.classList.toggle("selected");
-    });
+     const likeButton = createAction("like", "Good response", function () {
+  const isSelected = this.classList.toggle("selected");
+  dislikeButton.classList.remove("selected");
+
+  this.dataset.tooltip = isSelected
+    ? "Thanks for your feedback!"
+    : "Good response";
+});
 
     // DISLIKE
-    createAction("dislike", "Bad response", function () {
-      this.classList.toggle("selected");
-    });
+    const dislikeButton = createAction("dislike", "Bad response", function () {
+  const isSelected = this.classList.toggle("selected");
+  likeButton.classList.remove("selected");
 
+  this.dataset.tooltip = isSelected
+    ? "Feedback recorded"
+    : "Bad response";
+});
     // READ ALOUD
-    createAction("speak", "Read aloud", () => {
-      if ("speechSynthesis" in window) {
-        window.speechSynthesis.cancel();
+    // READ ALOUD — PLAY / PAUSE / RESUME
+const speakButton = createAction("speak", "Read aloud", () => {
+  if (!("speechSynthesis" in window)) return;
 
-        const utterance = new SpeechSynthesisUtterance(content);
-        window.speechSynthesis.speak(utterance);
-      }
-    });
+  const speech = window.speechSynthesis;
+
+  // Pause current speech
+  if (speech.speaking && !speech.paused) {
+    speech.pause();
+    speakButton.dataset.tooltip = "Resume reading";
+    return;
+  }
+
+  // Resume paused speech
+  if (speech.paused) {
+    speech.resume();
+    speakButton.dataset.tooltip = "Pause reading";
+    return;
+  }
+
+  // Start new speech
+  speech.cancel();
+
+  const utterance = new SpeechSynthesisUtterance(content);
+
+  utterance.onstart = () => {
+    speakButton.dataset.tooltip = "Pause reading";
+  };
+
+  utterance.onend = () => {
+    speakButton.dataset.tooltip = "Read aloud";
+  };
+
+  utterance.onerror = () => {
+    speakButton.dataset.tooltip = "Read aloud";
+  };
+
+  speech.speak(utterance);
+});
 
     // SHARE
-    createAction("share", "Share", async () => {
-      try {
-        if (navigator.share) {
-          await navigator.share({
-            title: "NOVA AI Response",
-            text: content
-          });
-        } else {
-          await navigator.clipboard.writeText(content);
-        }
-      } catch (error) {
-        if (error.name !== "AbortError") {
-          console.error("Sharing failed:", error);
-        }
-      }
-    });
+    // SHARE — NATIVE SHARING + COPY FALLBACK
+const shareButton = createAction("share", "Share", async () => {
+  try {
+    if (navigator.share) {
+      await navigator.share({
+        title: "NOVA AI Response",
+        text: content
+      });
+
+      shareButton.dataset.tooltip = "Shared!";
+    } else {
+      await navigator.clipboard.writeText(content);
+
+      shareButton.dataset.tooltip = "Copied!";
+      shareButton.classList.add("copied");
+
+      setTimeout(() => {
+        shareButton.dataset.tooltip = "Share";
+        shareButton.classList.remove("copied");
+      }, 1800);
+    }
+  } catch (error) {
+    if (error.name !== "AbortError") {
+      console.error("Sharing failed:", error);
+    }
+  }
+});
 
     // MORE OPTIONS
-    createAction("more", "More", () => {
-      const existingMenu = toolbar.querySelector(".message-more-menu");
+    
+// MORE OPTIONS
+createAction("more", "More", () => {
+  const existingMenu = toolbar.querySelector(".message-more-menu");
 
-      if (existingMenu) {
-        existingMenu.remove();
-        return;
-      }
+  if (existingMenu) {
+    existingMenu.remove();
+    return;
+  }
 
-      const menu = document.createElement("div");
-      menu.className = "message-more-menu";
+  const menu = document.createElement("div");
+  menu.className = "message-more-menu";
 
-      const copyOption = document.createElement("button");
-      copyOption.textContent = "Copy response";
+  // COPY RESPONSE
+  const copyOption = document.createElement("button");
+  copyOption.textContent = "Copy response";
+  copyOption.onclick = async () => {
+    try {
+      await navigator.clipboard.writeText(content);
+      copyOption.textContent = "Copied!";
+      setTimeout(() => menu.remove(), 1000);
+    } catch (error) {
+      console.error("Copy failed:", error);
+    }
+  };
 
-      copyOption.onclick = async () => {
-        try {
-          await navigator.clipboard.writeText(content);
-          menu.remove();
-        } catch (error) {
-          console.error("Copy failed:", error);
-        }
-      };
+  // SELECT TEXT
+  const selectOption = document.createElement("button");
+  selectOption.textContent = "Select text";
+  selectOption.onclick = () => {
+    const selection = window.getSelection();
+    const range = document.createRange();
 
-      menu.appendChild(copyOption);
-      toolbar.appendChild(menu);
-    });
+    range.selectNodeContents(body);
+    selection.removeAllRanges();
+    selection.addRange(range);
 
+    menu.remove();
+  };
+
+  menu.append(copyOption, selectOption);
+  toolbar.appendChild(menu);
+});
     wrapper.appendChild(toolbar);
   }
 
