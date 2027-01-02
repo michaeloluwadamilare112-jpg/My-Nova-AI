@@ -529,29 +529,25 @@ const FILE_API_URL =
    NOVA IMAGE ANALYSIS
 ===================================== */
 
-async function analyzeUploadedImage(file, question) {
+async function analyzeUploadedFile(file, question) {
   const formData = new FormData();
 
   formData.append("file", file);
-
   formData.append(
     "question",
-    question || "Describe this image in detail."
+    question || "Analyse this document and explain its contents."
   );
 
-  const response = await fetch(
-    "https://my-nova-backend-2.onrender.com/api/analyze-image",
-    {
-      method: "POST",
-      body: formData
-    }
-  );
+  const response = await fetch(FILE_API_URL, {
+    method: "POST",
+    body: formData
+  });
 
   const data = await response.json();
 
   if (!response.ok) {
     throw new Error(
-      data.error || "NOVA could not analyse this image."
+      data.error || "NOVA could not analyse this file."
     );
   }
 
@@ -1483,12 +1479,6 @@ captureScanBtn?.addEventListener("click", async () => {
       health: "Provide general health information only. Do not diagnose, prescribe medication, or recommend treatment from an image. Explain when professional medical assessment may be appropriate.",
       safety: "Identify visible potential hazards. Explain general risks and safe precautions. Do not provide instructions for handling dangerous substances or equipment."
     };
-
-    const question = `
-NOVA SCAN CATEGORY: ${category}
-
-TASK:
-${categoryInstructions[category] || categoryInstructions.general}
 
 
 const question = `
