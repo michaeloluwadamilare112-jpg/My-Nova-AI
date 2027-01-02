@@ -263,6 +263,87 @@
 
       </footer>
 
+<!-- =================================
+     NOVA SCAN — LIVE CAMERA
+================================= -->
+
+<div class="nova-scan-modal" id="novaScanModal">
+
+  <div class="scan-header">
+    <div>
+      <h2>NOVA <span>SCAN</span></h2>
+      <p>AI VISION SYSTEM · LIVE</p>
+    </div>
+    <button id="closeScanBtn" type="button">✕</button>
+  </div>
+
+  <div class="live-scanner">
+
+    <video id="novaCamera" autoplay muted playsinline></video>
+
+    <div class="camera-placeholder" id="cameraPlaceholder">
+      <div class="camera-icon">◎</div>
+      <h3>NOVA VISION</h3>
+      <p>Camera standing by</p>
+    </div>
+
+    <div class="scanner-hud">
+
+      <div class="scanner-corner top-left"></div>
+      <div class="scanner-corner top-right"></div>
+      <div class="scanner-corner bottom-left"></div>
+      <div class="scanner-corner bottom-right"></div>
+
+      <div class="scan-laser"></div>
+
+      <div class="scanner-status">
+        <span class="status-dot"></span>
+        LIVE CAMERA
+      </div>
+
+      <div class="scanner-target">
+        POSITION OBJECT INSIDE FRAME
+      </div>
+
+    </div>
+  </div>
+
+  <div class="scan-controls">
+
+    <p id="cameraStatus">Camera not started</p>
+
+    <button id="startCameraBtn" type="button">START CAMERA</button>
+
+    <button id="captureScanBtn" type="button" disabled>
+      ◎ CAPTURE & ANALYSE
+    </button>
+
+    <button id="switchCameraBtn" type="button">
+      ↻ SWITCH CAMERA
+    </button>
+
+    <select id="scanCategory">
+      <option value="general">General identification</option>
+      <option value="product">Product and ingredients</option>
+      <option value="plant">Plant identification</option>
+      <option value="health">General health information</option>
+      <option value="safety">Potential hazards and safety</option>
+    </select>
+
+    <textarea
+      id="scanQuestion"
+      placeholder="What would you like NOVA to examine?"
+      rows="2"
+    ></textarea>
+
+    <div id="scanResult"></div>
+
+  </div>
+
+  <canvas id="novaCaptureCanvas" hidden></canvas>
+
+</div>
+
 <!-- NOVA REAL-TIME VOICE MODE -->
 <div class="voice-modal" id="voiceModal">
 
