@@ -183,6 +183,7 @@ function loadChat(id) {
 /* DISPLAY MESSAGE */
 
 
+
 function displayMessage(role, content) {
   if (!messages) return null;
 
@@ -204,20 +205,44 @@ function displayMessage(role, content) {
     const toolbar = document.createElement("div");
     toolbar.className = "message-actions";
 
-    function createAction(symbol, name, callback) {
+    const icons = {
+      copy: '<rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/>',
+      like: '<path d="M7 10v11H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3z"/><path d="M7 10l5-8c2 0 3 2 2 4l-1 4h6a2 2 0 0 1 2 2l-2 7a2 2 0 0 1-2 2H7"/>',
+      dislike: '<path d="M7 14V3H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h3z"/><path d="M7 14l5 8c2 0 3-2 2-4l-1-4h6a2 2 0 0 0 2-2l-2-7a2 2 0 0 0-2-2H7"/>',
+      speak: '<path d="M11 5 6 9H3v6h3l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/>',
+      share: '<path d="M12 16V3"/><path d="m7 8 5-5 5 5"/><path d="M5 12v8h14v-8"/>',
+      more: '<circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/>'
+    };
+
+    function createAction(icon, name, callback) {
       const button = document.createElement("button");
       button.type = "button";
       button.className = "message-action-btn";
-      button.textContent = symbol;
       button.title = name;
       button.setAttribute("aria-label", name);
+
+      button.innerHTML = `
+        <svg viewBox="0 0 24 24"
+             width="18"
+             height="18"
+             fill="none"
+             stroke="currentColor"
+             stroke-width="1.8"
+             stroke-linecap="round"
+             stroke-linejoin="round"
+             aria-hidden="true">
+          ${icons[icon]}
+        </svg>
+      `;
+
       button.addEventListener("click", callback);
       toolbar.appendChild(button);
+
       return button;
     }
 
     // COPY
-    createAction("▢", "Copy", async () => {
+    createAction("copy", "Copy", async () => {
       try {
         await navigator.clipboard.writeText(content);
       } catch (error) {
@@ -226,26 +251,27 @@ function displayMessage(role, content) {
     });
 
     // LIKE
-    createAction("👍", "Good response", function () {
+    createAction("like", "Good response", function () {
       this.classList.toggle("selected");
     });
 
     // DISLIKE
-    createAction("👎", "Bad response", function () {
+    createAction("dislike", "Bad response", function () {
       this.classList.toggle("selected");
     });
 
-    // SPEAK
-    createAction("🔊", "Read aloud", () => {
+    // READ ALOUD
+    createAction("speak", "Read aloud", () => {
       if ("speechSynthesis" in window) {
         window.speechSynthesis.cancel();
+
         const utterance = new SpeechSynthesisUtterance(content);
         window.speechSynthesis.speak(utterance);
       }
     });
 
     // SHARE
-    createAction("•", "Share", async () => {
+    createAction("share", "Share", async () => {
       try {
         if (navigator.share) {
           await navigator.share({
@@ -262,13 +288,21 @@ function displayMessage(role, content) {
       }
     });
 
-    // MORE
-    createAction("⋮", "More", () => {
+    // MORE OPTIONS
+    createAction("more", "More", () => {
+      const existingMenu = toolbar.querySelector(".message-more-menu");
+
+      if (existingMenu) {
+        existingMenu.remove();
+        return;
+      }
+
       const menu = document.createElement("div");
       menu.className = "message-more-menu";
 
       const copyOption = document.createElement("button");
       copyOption.textContent = "Copy response";
+
       copyOption.onclick = async () => {
         try {
           await navigator.clipboard.writeText(content);
